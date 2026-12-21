@@ -16,8 +16,15 @@ static class Patcher{
   for(int k=1;k<ins.Count;k++)if(ins[k].OpCode==OpCodes.Stfld&&((FieldReference)ins[k].Operand).Name.Contains("current")&&ins[k-1].OpCode==OpCodes.Ldnull){ins[k-1].OpCode=OpCodes.Newobj;ins[k-1].Operand=w;c++;}
   if(c==0)throw new Exception($"no yields {nm}");Log($"60Hz  {nm} x{c}");}
  static TypeReference U(string f)=>m.GetTypeReferences().First(x=>x.FullName==f);
- static void Gate(string t,string s){var b=M(t,s).Body;var p=b.GetILProcessor();var f=b.Instructions[0];
-  p.InsertBefore(f,p.Create(OpCodes.Call,R("NewTick")));p.InsertBefore(f,p.Create(OpCodes.Brtrue,f));p.InsertBefore(f,p.Create(OpCodes.Ret));Log($"gate  {t}.{s}");}
+ // Runs a per-frame method once per 60 Hz step: not at all on some frames, twice on others.
+ static void Gate(string t,string s){var d=M(t,s);var calls=Bodies().SelectMany(x=>x.Body.Instructions).Where(i=>i.Operand==d).ToList();
+  var o=new MethodDefinition(d.Name,d.Attributes,d.ReturnType){ImplAttributes=d.ImplAttributes};if(d.HasParameters||d.ReturnType.FullName!="System.Void"||d.HasOverrides)throw new Exception($"gate {t}.{s}");
+  d.Name=s+"_60Hz";d.Attributes=MethodAttributes.Private|MethodAttributes.HideBySig;d.DeclaringType.Methods.Add(o);foreach(var i in calls)i.Operand=o;
+  var v=new VariableDefinition(m.TypeSystem.Int32);o.Body.InitLocals=true;o.Body.Variables.Add(v);var p=o.Body.GetILProcessor();
+  var test=p.Create(OpCodes.Ldloc,v);var body=p.Create(OpCodes.Ldarg,o.Body.ThisParameter);
+  p.Append(p.Create(OpCodes.Call,R("Ticks")));p.Append(p.Create(OpCodes.Stloc,v));p.Append(p.Create(OpCodes.Br,test));
+  p.Append(body);p.Append(p.Create(OpCodes.Call,d));p.Append(p.Create(OpCodes.Ldloc,v));p.Append(p.Create(OpCodes.Ldc_I4,1));p.Append(p.Create(OpCodes.Sub));p.Append(p.Create(OpCodes.Stloc,v));
+  p.Append(test);p.Append(p.Create(OpCodes.Ldc_I4,0));p.Append(p.Create(OpCodes.Bgt,body));p.Append(p.Create(OpCodes.Ret));Log($"gate  {t}.{s}");}
  static void Unstep(MethodDefinition d,int expect,float v=1f/24f){int c=0;foreach(var i in d.Body.Instructions)if(K(i,v)){i.OpCode=OpCodes.Call;i.Operand=R("Step");c++;}
   if(c!=expect)throw new Exception($"{d.FullName}: {c} constants, expected {expect}");Log($"step  {d.FullName} x{c}");}
  static void Scale(MethodDefinition d,Func<MethodReference,bool> f,float v){var p=d.Body.GetILProcessor();var c=d.Body.Instructions.Where(i=>i.Operand is MethodReference r&&f(r)).ToList();

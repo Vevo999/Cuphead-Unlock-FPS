@@ -17,6 +17,8 @@ jobs:
       - run: test/smoke.sh src/Installer/bin/Release/net472/CupheadUnlockFPS.exe
       - name: The published download works
         run: (cd download && sha256sum -c SHA256SUMS.txt) && test/smoke.sh download/CupheadUnlockFPS.exe
+      - name: Frame limiter pacing
+        run: dotnet build test/Pacing -c Release && test/Pacing/bin/Release/net472/Pacing.exe | sed "s/^/::notice::/"
       - name: The window opens
         shell: pwsh
         run: |

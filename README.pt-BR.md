@@ -6,11 +6,11 @@
 
 Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e mantém a velocidade original do jogo.
 
-> **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 60 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
+> **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
 
 ## O que o mod faz
 
-- **Libera o FPS:** o jogo deixa de parar em 60.
+- **Libera o FPS:** o jogo deixa de parar em 60. Ele roda 5% abaixo da taxa do seu monitor, seja ela qual for. Veja [O limite de FPS](#o-limite-de-fps).
 - **Mantém o VSync desligado:** o mod o desliga na abertura e o mantém assim, mesmo que a opção do jogo diga o contrário. Com isso, o G-SYNC ou o FreeSync pode controlar o ritmo da tela.
 - **Mantém a velocidade 1:1:** cerca de 65 trechos de chefes, projéteis e efeitos contavam quadros e acelerariam em FPS alto. Eles agora seguem o ritmo original de 60 passos por segundo.
 - **Suaviza o movimento:** personagens, tiros e inimigos se movem a cada quadro desenhado. As colisões continuam calculadas como no original.
@@ -48,6 +48,28 @@ Se o jogo não for encontrado, o programa pede a pasta. Na Steam, **Gerenciar > 
 
 Abra o mesmo programa e escolha **Remover mod**. No Linux, rode `~/cuphead-unlock-fps` e digite `2`. O arquivo original volta da cópia salva na instalação. A opção **Verificar integridade dos arquivos do jogo** da Steam também o restaura.
 
+## O limite de FPS
+
+O G-SYNC e o FreeSync fazem o monitor esperar cada quadro, mas só até a taxa máxima dele. Se o jogo passar disso, eles param de atuar e a imagem aparece cortada. O mod mantém o jogo 5% abaixo desse limite, para que eles continuem ativos.
+
+O mod lê a taxa do monitor em que o jogo está e arredonda o limite para baixo:
+
+| Monitor | Limite de FPS |
+| --- | --- |
+| 60 Hz | 57 |
+| 75 Hz | 71 |
+| 120 Hz | 114 |
+| 144 Hz | 136 |
+| 165 Hz | 156 |
+| 240 Hz | 228 |
+| 360 Hz | 342 |
+
+Ele confere de novo a cada segundo. Assim, o limite acompanha o jogo quando ele vai para outro monitor e se adapta se a taxa mudar. A velocidade do jogo é a mesma com qualquer limite, mesmo abaixo de 60 FPS.
+
+**Como funciona:** o mod tem um limitador próprio, porque o do Unity não foi feito para isso. Cada quadro é agendado a partir do anterior, logo antes de aparecer na tela. O mod espera com um timer de alta resolução do Windows e completa a última fração de milissegundo com um relógio preciso. Isso mantém regular o tempo entre os quadros, o que importa tanto quanto o número de FPS.
+
+**Use só um limitador.** Desligue o limite do Cuphead no RivaTuner (RTSS), no Special K e no driver da placa de vídeo, ou deixe-o acima dos valores da tabela. Dois limitadores com valores próximos podem deixar os quadros irregulares.
+
 ## G-SYNC e FreeSync
 
 Primeiro, ligue o G-SYNC, FreeSync ou Adaptive-Sync no menu do próprio monitor, se ele tiver essa opção.
@@ -55,8 +77,6 @@ Primeiro, ligue o G-SYNC, FreeSync ou Adaptive-Sync no menu do próprio monitor,
 **NVIDIA:** no Painel de Controle da NVIDIA, abra **Vídeo > Configurar G-SYNC**, marque **Ativar G-SYNC, compatível com G-SYNC** e escolha a opção que vale para **modo de janela e de tela cheia**. A tela cheia do Cuphead é, por padrão, uma janela sem bordas, então o modo só de tela cheia pode não funcionar.
 
 **AMD:** no AMD Software, procure por **Tela** (Display), abra as configurações de tela e ligue o **AMD FreeSync**. Em **Jogos > Cuphead**, o FreeSync também pode ser ajustado só para este jogo.
-
-**Limite o FPS:** o G-SYNC e o FreeSync só funcionam dentro da faixa do monitor. Com o VSync desligado, passar da taxa do monitor traz de volta os cortes na imagem. O mod não impõe limite, então use o limitador do driver ou o RivaTuner (RTSS) e fique pelo menos 3 FPS abaixo do monitor, como 141 FPS em 144 Hz. No Painel de Controle da NVIDIA, a opção fica em **Gerenciar as configurações em 3D > Taxa máxima de quadros**.
 
 **Linux:** a taxa de atualização variável fica nas configurações de tela do sistema. No Steam Deck, o limite de quadros do menu de acesso rápido continua valendo.
 
@@ -70,7 +90,8 @@ Com o VSync desligado, pequenos cortes ainda podem aparecer quando o tempo entre
 
 ## Problemas comuns
 
-- **O jogo continua no FPS do monitor:** veja se há VSync ou limite de FPS forçado no painel da placa de vídeo.
+- **O FPS fica um pouco abaixo da taxa do monitor:** é o esperado. Veja [O limite de FPS](#o-limite-de-fps).
+- **O FPS não bate com a tabela:** veja se outro programa ou o driver da placa de vídeo também limita o jogo, e se o Windows está usando a taxa máxima do monitor.
 - **A opção VSync volta para desligado:** é o esperado. O mod a mantém assim.
 - **"Esta versão do jogo não é compatível":** o arquivo do jogo é de outra versão ou foi alterado por outro mod. O mod foi feito para a versão em Unity 2017.4.9. Verifique os arquivos do jogo na Steam e tente de novo.
 - **"Não foi possível alterar o arquivo do jogo":** feche o Cuphead por completo e tente de novo.
@@ -85,9 +106,10 @@ dotnet build src/Installer -c Release -f net472      # programa para Windows
 dotnet publish src/Installer -c Release -f net8.0    # programa para Linux
 ```
 
-- `src/Helper`: suavização do movimento, ritmo de 60 Hz e VSync mantido desligado. É juntado à DLL do próprio jogo durante a instalação.
+- `src/Helper`: suavização do movimento, ritmo de 60 Hz, limitador de quadros e VSync mantido desligado. É juntado à DLL do próprio jogo durante a instalação.
 - `src/Installer`: encontra o jogo, faz o backup, aplica as alterações com Mono.Cecil e ILRepack e as desfaz.
 - `src/Stubs`: assinaturas dos poucos tipos do Unity e do jogo usados pelo Helper, sem implementação.
+- `test/Pacing`: mede a regularidade do limitador de quadros, fora do jogo.
 - `test/smoke.sh`: verificação do instalador que o GitHub roda no Windows e no Linux.
 
 ## Créditos

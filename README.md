@@ -6,11 +6,11 @@
 
 A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, while keeping the game's original speed.
 
-> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 60 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
+> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
 
 ## What the mod does
 
-- **Unlocks the frame rate:** the game no longer stops at 60 FPS.
+- **Unlocks the frame rate:** the game no longer stops at 60 FPS. It runs 5% below your monitor's refresh rate, whatever that rate is. See [The FPS limit](#the-fps-limit).
 - **Keeps VSync off:** the mod turns it off at startup and keeps it off, even if the game option says otherwise. This lets G-SYNC or FreeSync pace the display.
 - **Keeps the speed 1:1:** about 65 pieces of boss, projectile and effect code counted frames and would speed up at high FPS. They now follow the original pace of 60 steps per second.
 - **Smooths movement:** characters, shots and enemies move on every rendered frame. Collisions are still calculated as in the original game.
@@ -48,6 +48,28 @@ If the game is not found, the program asks for the folder. In Steam, **Manage > 
 
 Open the same program again and choose **Remove mod**. On Linux, run `~/cuphead-unlock-fps` and type `2`. The original file comes back from the copy saved during installation. **Verify integrity of game files** in Steam also restores it.
 
+## The FPS limit
+
+G-SYNC and FreeSync make the monitor wait for each frame, but only up to its maximum refresh rate. If the game goes above that, they stop working and the image tears. The mod keeps the game 5% below the limit, so they stay active.
+
+The mod reads the refresh rate of the monitor the game is on and rounds the limit down:
+
+| Monitor | FPS limit |
+| --- | --- |
+| 60 Hz | 57 |
+| 75 Hz | 71 |
+| 120 Hz | 114 |
+| 144 Hz | 136 |
+| 165 Hz | 156 |
+| 240 Hz | 228 |
+| 360 Hz | 342 |
+
+It checks again every second, so the limit follows the game to another monitor and adapts if the rate changes. The game speed stays the same at any limit, even below 60 FPS.
+
+**How it works:** the mod has its own frame limiter, because Unity's built-in one is not made for this. Each frame is scheduled from the previous one, right before it is shown. The mod waits on a high resolution Windows timer and finishes the last fraction of a millisecond with a precise clock. This keeps the time between frames even, which matters as much as the FPS number.
+
+**Use only one limiter.** Turn off the limit for Cuphead in RivaTuner (RTSS), Special K and the graphics driver, or set it above the values in the table. Two limiters at similar values can make the pacing uneven.
+
 ## G-SYNC and FreeSync
 
 First turn on G-SYNC, FreeSync or Adaptive-Sync in the monitor's own menu, if it has that option.
@@ -55,8 +77,6 @@ First turn on G-SYNC, FreeSync or Adaptive-Sync in the monitor's own menu, if it
 **NVIDIA:** in the NVIDIA Control Panel, open **Display > Set up G-SYNC**, check **Enable G-SYNC, G-SYNC Compatible** and choose **Enable for windowed and full screen mode**. Cuphead's fullscreen is a borderless window by default, so the fullscreen-only mode may not work.
 
 **AMD:** in AMD Software, search for **Display**, open the display settings and turn on **AMD FreeSync**. In **Gaming > Games > Cuphead**, FreeSync can also be set for this game only.
-
-**Limit the FPS:** G-SYNC and FreeSync only work inside the monitor's range. With VSync off, going above the refresh rate brings tearing back. The mod sets no limit, so use the driver's limiter or RivaTuner (RTSS) and stay at least 3 FPS below the monitor, such as 141 FPS at 144 Hz. In the NVIDIA Control Panel, the option is **Manage 3D settings > Max Frame Rate**.
 
 **Linux:** variable refresh rate is set in the desktop's display settings. On Steam Deck, the frame limit in the quick access menu still applies.
 
@@ -70,7 +90,8 @@ With VSync off, slight tearing can still appear when the frame time varies.
 
 ## Troubleshooting
 
-- **The game stays at the monitor's refresh rate:** check whether VSync or an FPS limit is forced in your graphics driver's control panel.
+- **The FPS is a little below the monitor's refresh rate:** this is expected. See [The FPS limit](#the-fps-limit).
+- **The FPS does not match the table:** check whether another program or the graphics driver also limits it, and whether Windows is set to the monitor's full refresh rate.
 - **The VSync option goes back to off:** this is expected. The mod keeps it off.
 - **"This game version is not supported":** the game file comes from another version or was changed by another mod. The mod targets the Unity 2017.4.9 version. Verify the game files in Steam and try again.
 - **"The game file could not be changed":** close Cuphead completely and try again.
@@ -85,9 +106,10 @@ dotnet build src/Installer -c Release -f net472      # Windows program
 dotnet publish src/Installer -c Release -f net8.0    # Linux program
 ```
 
-- `src/Helper`: movement smoothing, the 60 Hz pace and VSync kept off. It is merged into the game's own DLL during installation.
+- `src/Helper`: movement smoothing, the 60 Hz pace, the frame limiter and VSync kept off. It is merged into the game's own DLL during installation.
 - `src/Installer`: finds the game, makes the backup, applies the changes with Mono.Cecil and ILRepack, and undoes them.
 - `src/Stubs`: signatures of the few Unity and game types the helper uses, with no implementation.
+- `test/Pacing`: measures how even the frame limiter is, outside the game.
 - `test/smoke.sh`: the installer check that GitHub runs on Windows and Linux.
 
 ## Credits

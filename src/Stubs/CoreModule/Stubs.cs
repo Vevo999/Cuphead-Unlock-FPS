@@ -65,6 +65,21 @@ namespace UnityEngine
         public static int vSyncCount { get { throw null; } set { } }
     }
 
+    public struct Resolution
+    {
+        public int refreshRate { get { throw null; } set { } }
+    }
+
+    public sealed class Screen
+    {
+        public static Resolution currentResolution { get { throw null; } }
+    }
+
+    public sealed class GL
+    {
+        public static void Flush() { throw null; }
+    }
+
     public class Time
     {
         public static float time { get { throw null; } }
@@ -93,6 +108,7 @@ namespace UnityEngine
     {
         public static float Clamp01(float value) { throw null; }
         public static int RoundToInt(float f) { throw null; }
+        public static float Abs(float f) { throw null; }
         public static float Max(float a, float b) { throw null; }
     }
 }

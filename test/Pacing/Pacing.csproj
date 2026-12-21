@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Helper/NativeMethods.cs;../../src/Helper/DisplayRate.cs;../../src/Helper/FrameLimiter.cs" />
+  </ItemGroup>
+</Project>
