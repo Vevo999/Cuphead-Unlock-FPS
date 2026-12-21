@@ -6,7 +6,7 @@
 
 Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e mantém a velocidade original do jogo.
 
-> **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
+> **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o limite de FPS dentro do jogo, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
 
 ## O que o mod faz
 
@@ -67,6 +67,8 @@ O mod lê a taxa do monitor em que o jogo está e arredonda o limite para baixo:
 Ele confere de novo a cada segundo. Assim, o limite acompanha o jogo quando ele vai para outro monitor e se adapta se a taxa mudar. A velocidade do jogo é a mesma com qualquer limite, mesmo abaixo de 60 FPS.
 
 **Como funciona:** o mod tem um limitador próprio, porque o do Unity não foi feito para isso. Cada quadro é agendado a partir do anterior, logo antes de aparecer na tela. O mod espera com um timer de alta resolução do Windows e completa a última fração de milissegundo com um relógio preciso. Isso mantém regular o tempo entre os quadros, o que importa tanto quanto o número de FPS.
+
+**Medição:** em um teste automático no Windows, fora do jogo, 97% a 98% dos quadros ficaram a até 0,1 ms do tempo ideal, com limites de 57 a 342 FPS. Ainda não houve comparação com o RivaTuner ou o Special K dentro do jogo.
 
 **Use só um limitador.** Desligue o limite do Cuphead no RivaTuner (RTSS), no Special K e no driver da placa de vídeo, ou deixe-o acima dos valores da tabela. Dois limitadores com valores próximos podem deixar os quadros irregulares.
 

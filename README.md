@@ -6,7 +6,7 @@
 
 A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, while keeping the game's original speed.
 
-> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
+> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, the FPS limit inside the game, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
 
 ## What the mod does
 
@@ -67,6 +67,8 @@ The mod reads the refresh rate of the monitor the game is on and rounds the limi
 It checks again every second, so the limit follows the game to another monitor and adapts if the rate changes. The game speed stays the same at any limit, even below 60 FPS.
 
 **How it works:** the mod has its own frame limiter, because Unity's built-in one is not made for this. Each frame is scheduled from the previous one, right before it is shown. The mod waits on a high resolution Windows timer and finishes the last fraction of a millisecond with a precise clock. This keeps the time between frames even, which matters as much as the FPS number.
+
+**Measured:** in an automatic test on Windows, outside the game, 97% to 98% of the frames came within 0.1 ms of the ideal time, with limits from 57 to 342 FPS. It has not been compared with RivaTuner or Special K inside the game yet.
 
 **Use only one limiter.** Turn off the limit for Cuphead in RivaTuner (RTSS), Special K and the graphics driver, or set it above the values in the table. Two limiters at similar values can make the pacing uneven.
 
