@@ -92,6 +92,6 @@ dotnet publish src/Installer -c Release -f net8.0    # programa para Linux
 
 ## Créditos
 
-Cuphead, seus personagens e sua arte pertencem ao [Studio MDHR](https://studiomdhr.com). A capa usa a arte oficial do estúdio, apenas para identificar o jogo, e será removida se ele pedir. O repositório não contém outros arquivos do jogo. Este é um mod de fã, não oficial, sem vínculo com o estúdio nem aprovação dele. Apoie os criadores comprando o jogo.
+Cuphead, seus personagens e sua arte pertencem ao [Studio MDHR](https://studiomdhr.com). A capa usa a arte oficial do estúdio, apenas para identificar o jogo. O repositório não contém outros arquivos do jogo. Este é um mod de fã, não oficial, sem vínculo com o estúdio nem aprovação dele. Apoie os criadores comprando o jogo.
 
 O instalador usa [Mono.Cecil](https://github.com/jbevain/cecil), [ILRepack](https://github.com/gluck/il-repack) e, no Linux, [.NET](https://github.com/dotnet/runtime). Veja [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
