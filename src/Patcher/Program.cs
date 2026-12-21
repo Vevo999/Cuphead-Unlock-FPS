@@ -1,0 +1,55 @@
+using System;using System.Linq;using System.Collections.Generic;using Mono.Cecil;using Mono.Cecil.Cil;using Mono.Cecil.Rocks;
+class P{
+ static ModuleDefinition m,h;static TypeDefinition H;static int n;
+ static MethodReference R(string s)=>m.ImportReference(H.Methods.Single(x=>x.Name==s));
+ static TypeDefinition T(string s)=>m.GetType(s)??throw new Exception("type "+s);
+ static MethodDefinition M(string t,string s)=>T(t).Methods.Single(x=>x.Name==s);
+ static MethodDefinition Co(string t,string s){var c=T(t).NestedTypes.Where(x=>x.Name.StartsWith("<"+s+">")).ToList();if(c.Count!=1)throw new Exception($"co {t}.{s} {c.Count}");return c[0].Methods.Single(x=>x.Name=="MoveNext");}
+ static bool K(Instruction i,float v)=>i.OpCode==OpCodes.Ldc_R4&&Math.Abs((float)i.Operand-v)<1e-5f;
+ static void Log(string s){n++;Console.WriteLine(s);}
+ static void Fixed(string t,string s)=>FixedM(Co(t,s),t+"."+s);
+ static void FixedM(MethodDefinition d,string nm){ // every "yield return null" becomes a 60 Hz wait
+  var b=d.Body;var ins=b.Instructions;int c=0;
+  var w=new MethodReference(".ctor",m.TypeSystem.Void,U("UnityEngine.WaitForFixedUpdate")){HasThis=true};
+  for(int k=1;k<ins.Count;k++)if(ins[k].OpCode==OpCodes.Stfld&&((FieldReference)ins[k].Operand).Name.Contains("current")&&ins[k-1].OpCode==OpCodes.Ldnull){ins[k-1].OpCode=OpCodes.Newobj;ins[k-1].Operand=w;c++;}
+  if(c==0)throw new Exception($"no yields {nm}");Log($"60Hz  {nm} x{c}");}
+ static TypeReference U(string f)=>m.GetTypeReferences().First(x=>x.FullName==f);
+ static void Gate(string t,string s){var b=M(t,s).Body;var p=b.GetILProcessor();var f=b.Instructions[0];
+  p.InsertBefore(f,p.Create(OpCodes.Call,R("NewTick")));p.InsertBefore(f,p.Create(OpCodes.Brtrue,f));p.InsertBefore(f,p.Create(OpCodes.Ret));Log($"gate  {t}.{s}");}
+ static void Unstep(MethodDefinition d,int expect,float v=1f/24f){int c=0;foreach(var i in d.Body.Instructions)if(K(i,v)){i.OpCode=OpCodes.Call;i.Operand=R("Step");c++;}
+  if(c!=expect)throw new Exception($"{d.FullName}: {c} constants, expected {expect}");Log($"step  {d.FullName} x{c}");}
+ static void Scale(MethodDefinition d,Func<MethodReference,bool> f,float v){var p=d.Body.GetILProcessor();var c=d.Body.Instructions.Where(i=>i.Operand is MethodReference r&&f(r)).ToList();
+  if(c.Count!=1)throw new Exception($"{d.FullName}: {c.Count} calls");p.InsertBefore(c[0],p.Create(OpCodes.Ldc_R4,v));p.InsertBefore(c[0],p.Create(OpCodes.Mul));Log($"scale {d.FullName}");}
+ static void Persist(string t,string s){int c=0;foreach(var i in Co(t,s).Body.Instructions)if(i.OpCode==OpCodes.Newobj&&((MethodReference)i.Operand).DeclaringType.Name=="WaitForFrameTimePersistent"){i.OpCode=OpCodes.Call;i.Operand=R("PerFrame");c++;}if(c!=1)throw new Exception(t);Log($"wait  {t}.{s}");}
+ static void Main(string[] a){
+  var res=new DefaultAssemblyResolver();res.AddSearchDirectory(a[0]);var rp=new ReaderParameters{AssemblyResolver=res};
+  m=ModuleDefinition.ReadModule(a[1],rp);h=ModuleDefinition.ReadModule(a[2],rp);H=h.GetType("CupheadUnlockFPS.FpsUnlock");
+  foreach(var t in m.GetTypes())foreach(var x in t.Methods.Where(x=>x.HasBody))x.Body.SimplifyMacros();
+  // cap
+  int cap=0;foreach(var t in m.GetTypes())foreach(var x in t.Methods.Where(x=>x.HasBody))foreach(var i in x.Body.Instructions)if(i.Operand is MethodReference r&&r.Name=="set_targetFrameRate"){
+   if(i.Previous.OpCode!=OpCodes.Ldc_I4||(int)i.Previous.Operand!=60)throw new Exception("cap");i.Previous.Operand=-1;cap++;Log("uncap "+x.FullName);}
+  if(cap!=2)throw new Exception("caps "+cap);
+  {var b=M("CupheadStartScene","Awake").Body;b.GetILProcessor().InsertBefore(b.Instructions[0],Instruction.Create(OpCodes.Call,R("Install")));}
+  {var b=M("AbstractMonoBehaviour","Awake").Body;var p=b.GetILProcessor();var f=b.Instructions[0];p.InsertBefore(f,p.Create(OpCodes.Ldarg,b.ThisParameter));p.InsertBefore(f,p.Create(OpCodes.Call,R("Register")));}
+  // per-frame logic -> original 60 Hz
+  foreach(var l in @"AirshipClamLevelBarnacle.move_cr AirshipClamLevelBarnacleParryable.move_cr AirshipCrabLevelGems.move_cr AirshipStorkLevelBaby.jump_cr BatLevelBouncer.move_cr BatLevelCross.move_cr CharmTurret.move_cr
+ClownLevelClownHorse.clown_fall_cr ClownLevelClownHorse.horse_death_cr ClownLevelClownHorse.move_to_death_spot_cr DicePalaceChipsLevelChips.chips_die DicePalaceEightBallLevelPoolBall.eight_ball_death_cr DicePalaceRabbitLevelRabbit.kill_orbs_cr
+FlyingBirdLevelBird.multiShotGarbage_cr FunhousePlatformingLevelRocket.launch_cr HarbourPlatformingLevelClam.fall_cr HarbourPlatformingLevelOctopus.disable_cr HarbourPlatformingLevelOctopus.end_octopus_cr HarbourPlatformingLevelOctopus.idle_bounce_cr
+HarbourPlatformingLevelStarfish.move_cr MountainPlatformingLevelElevatorHandler.move_cr PlayerSuperChaliceBounce.super_cr ClownLevelClown.end_bumper_car_cr ClownLevelClownHelium.death_cr ClownLevelClownHelium.head_death_cr
+ClownLevelDogBalloon.move_cr ClownLevelDucks.drop_bomb_cr ClownLevelSwings.rotation_cr DicePalaceBoozeLevel.lamps_cr DicePalaceFlyingMemoryLevelStuffedToy.punishment_cr DicePalacePachinkoLevelPachinko.fire_speed_cr DicePalaceRouletteLevelRoulette.twirl_vary_speed_cr
+FlyingBirdLevelEnemyProjectile.go_cr FlyingBlimpLevelBlimpLady.intro_cr FlyingGenieLevelGoop.death_cr FlyingGenieLevelMummy.classic_bounce_cr RobotLevelGem.rotate_cr RobotLevelGemProjectile.speed_cr FlyingMermaidLevelPufferfish.dying_cr FlyingMermaidLevelSkullBubble.dying_cr
+GroundHomingMovement.loop_cr MausoleumLevelSineGhost.move_cr OldManLevelPlatformManager.move_platform_cr SallyStagePlayLevelBackgroundHandler.swing_cr SallyStagePlayLevelRose.move_cr SallyStagePlayLevelSally.fall_cr SallyStagePlayLevelShurikenBomb.move_cr
+ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move_cr TrainLevelPumpkin.y_cr TreePlatformingLevelBeetle.motion_cr TreePlatformingLevelDragonfly.sine_cr TreePlatformingLevelMosquito.sine_cr CircusPlatformingLevelClouds.change_y_axis AirplaneLevelBackgroundHandler.cloud_loop_cr".Split((char[])null,StringSplitOptions.RemoveEmptyEntries)){var q=l.Split('.');Fixed(q[0],q[1]);}
+  {var wb=m.GetTypes().Where(x=>x.FullName.StartsWith("AudioManagerComponent")&&x.Name.Contains("arble")&&x.Name.StartsWith("<")).ToList();if(wb.Count!=2)throw new Exception("warble "+string.Join(",",wb));foreach(var w in wb)FixedM(w.Methods.Single(x=>x.Name=="MoveNext"),w.FullName);}
+  foreach(var l in "SpriteDeathParts.Update ShopSceneBuyCoin.Update HouseElderKettlePlayerRun.Update SnowCultLevelWizard.LateUpdate GraveyardLevelPlatformAnimator.LateUpdate SpriteOrderChanger.Update BatLevelBat.VaryingSpeed ClownLevelDucks.VaryingSpeed".Split(' ')){var q=l.Split('.');Gate(q[0],q[1]);}
+  // hand-stepped 24/12 fps motion -> every rendered frame
+  Unstep(Co("MouseLevelCat","tween_cr"),3);Unstep(Co("CreditsScreen","credits_cr"),3);Unstep(Co("DLCCreditsCutscene","credits_cr"),3);Unstep(M("LightRay","Update"),3);
+  Unstep(Co("SallyStagePlayApplauseHandler","slide_cr"),2);Unstep(Co("SallyStagePlayLevelSally","slide_cr"),2);Unstep(Co("FlyingMermaidLevelFloater","loop_cr"),2);
+  Unstep(M("ChessBishopLevelCandle","Update"),2);Unstep(Co("AirplaneLevelBulldogPlane","scale_in_cr"),2);Unstep(M("WeaponHomingProjectile","Update"),2);
+  var ch=T("SallyStagePlayLevelBackgroundHandler").NestedTypes.SelectMany(x=>x.Methods).Single(x=>x.Name=="MoveNext"&&x.Body.Instructions.Any(i=>i.Operand is FieldReference f&&f.Name=="chandelierStartPosX")&&x.Body.Instructions.Any(i=>K(i,1f/24f)));Unstep(ch,2);
+  foreach(var (t,s) in new[]{("WinScreen","rotate_bg_cr"),("FlyingBirdLevelGarbage","not_boot_cr"),("FlowerLevelPollenProjectile","rotate_cr")}){var d=Co(t,s);Unstep(d,2);Scale(d,r=>r.Name=="Rotate",24f/60f);}
+  {var d=Co("TreePlatformingLevelButterfly","move_cr");Unstep(d,2,1f/12f);Scale(d,r=>r.Name=="op_Multiply",12f/60f);}
+  Persist("FlyingCowboyLevelDebris","squash_cr");Persist("FlyingCowboyLevelBackshot","growBullet");Persist("ChessQueenLevelLionDeathPart","grow_cr");Persist("ChessKnightLevelKnightDeathArmor","grow_cr");Persist("FlyingCowboyLevelRicochetDebris","shadowScale_cr");
+  foreach(var t in m.GetTypes())foreach(var x in t.Methods.Where(x=>x.HasBody))x.Body.OptimizeMacros();
+  m.Write(a[3]);Console.WriteLine($"{n} edits");
+ }}

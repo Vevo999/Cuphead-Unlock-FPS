@@ -1,0 +1,9 @@
+bin/
+obj/
+build/
+tools/
+# Arquivos do jogo nunca entram no repositório
+*.dll
+*.exe
+*.assets
+*.bak
