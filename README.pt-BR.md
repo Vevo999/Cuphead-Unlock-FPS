@@ -88,7 +88,7 @@ Primeiro, ligue o G-SYNC, FreeSync ou Adaptive-Sync no menu do próprio monitor,
 
 Com o VSync desligado, pequenos cortes ainda podem aparecer quando o tempo entre os quadros varia.
 
-### Desinstalar
+## Desinstalar
 
 Apague a `Assembly-CSharp.dll` nova e renomeie `Assembly-CSharp.dll.bak` para `Assembly-CSharp.dll`. A verificação de arquivos da Steam também restaura a original.
 

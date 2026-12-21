@@ -88,7 +88,7 @@ First turn on G-SYNC, FreeSync or Adaptive-Sync in the monitor's own menu, if it
 
 With VSync off, slight tearing can still appear when the frame time varies.
 
-### Uninstall
+## Uninstall
 
 Delete the new `Assembly-CSharp.dll` and rename `Assembly-CSharp.dll.bak` back to `Assembly-CSharp.dll`. Verifying the game files in Steam also restores the original.
 
