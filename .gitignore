@@ -7,3 +7,4 @@ tools/
 *.exe
 *.assets
 *.bak
+!download/CupheadUnlockFPS.exe

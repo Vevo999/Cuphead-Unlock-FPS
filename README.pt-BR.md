@@ -23,11 +23,11 @@ Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e 
 Você precisa do Cuphead no Windows 10 ou 11. Não é preciso instalar mais nada.
 
 1. Feche o Cuphead.
-2. Baixe o **[CupheadUnlockFPS.exe](https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest/download/CupheadUnlockFPS.exe)**.
+2. Baixe o **[CupheadUnlockFPS.exe](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/download/CupheadUnlockFPS.exe)**.
 3. Abra o programa. Ele encontra sozinho o jogo da Steam. Se não encontrar, clique em **Alterar...** e escolha a pasta que contém o `Cuphead.exe`.
 4. Clique em **Instalar mod**, espere a mensagem "Pronto!" e abra o jogo normalmente.
 
-O Windows pode mostrar o aviso azul "O Windows protegeu o computador", porque o programa não tem assinatura digital paga. Para continuar, clique em **Mais informações > Executar assim mesmo**. O programa é gerado pelo GitHub a partir do código desta página, e a [página de download](https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest) traz a soma SHA-256 dele.
+O Windows pode mostrar o aviso azul "O Windows protegeu o computador", porque o programa não tem assinatura digital paga. Para continuar, clique em **Mais informações > Executar assim mesmo**. O programa é gerado a partir do código desta página e testado pelo GitHub no Windows a cada mudança. A soma SHA-256 dele está em [SHA256SUMS.txt](download/SHA256SUMS.txt).
 
 ## Instalar no Linux e no Steam Deck
 
@@ -37,7 +37,7 @@ O Cuphead não tem versão nativa para Linux. Estes passos valem para a versão 
 2. Abra um terminal (no Steam Deck, o Konsole), cole este comando e aperte Enter:
 
 ```bash
-curl -fL -o ~/cuphead-unlock-fps https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest/download/cuphead-unlock-fps-linux && chmod +x ~/cuphead-unlock-fps && ~/cuphead-unlock-fps
+curl -fL -o ~/cuphead-unlock-fps https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/download/cuphead-unlock-fps-linux && chmod +x ~/cuphead-unlock-fps && ~/cuphead-unlock-fps
 ```
 
 3. Digite `1` e aperte Enter para instalar. Depois, abra o jogo pela Steam como sempre.

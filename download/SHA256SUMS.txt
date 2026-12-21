@@ -1,0 +1,2 @@
+7df3a31143d9b7dbfac22de1044caf17d0f5d0d8faaf14113a878d43a9d402cc  CupheadUnlockFPS.exe
+2940677f2dadfa130e74201155cdcb334d65bab8638422d1d58a4bcfa16ca41b  cuphead-unlock-fps-linux

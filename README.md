@@ -23,11 +23,11 @@ A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, 
 You need Cuphead on Windows 10 or 11. There is nothing else to install.
 
 1. Close Cuphead.
-2. Download **[CupheadUnlockFPS.exe](https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest/download/CupheadUnlockFPS.exe)**.
+2. Download **[CupheadUnlockFPS.exe](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/download/CupheadUnlockFPS.exe)**.
 3. Open it. It finds the Steam copy of the game by itself. If it does not, click **Change...** and choose the folder that contains `Cuphead.exe`.
 4. Click **Install mod**, wait for the "Done!" message and start the game normally.
 
-Windows may show a blue "Windows protected your PC" warning, because the program has no paid digital signature. To continue, click **More info > Run anyway**. The program is built by GitHub from the code on this page, and the [release page](https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest) lists its SHA-256 checksum.
+Windows may show a blue "Windows protected your PC" warning, because the program has no paid digital signature. To continue, click **More info > Run anyway**. The program is built from the code on this page and tested by GitHub on Windows after each change. Its SHA-256 checksum is in [SHA256SUMS.txt](download/SHA256SUMS.txt).
 
 ## Install on Linux and Steam Deck
 
@@ -37,7 +37,7 @@ Cuphead has no native Linux version. These steps are for the Windows version run
 2. Open a terminal (Konsole on Steam Deck), paste this and press Enter:
 
 ```bash
-curl -fL -o ~/cuphead-unlock-fps https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest/download/cuphead-unlock-fps-linux && chmod +x ~/cuphead-unlock-fps && ~/cuphead-unlock-fps
+curl -fL -o ~/cuphead-unlock-fps https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/download/cuphead-unlock-fps-linux && chmod +x ~/cuphead-unlock-fps && ~/cuphead-unlock-fps
 ```
 
 3. Type `1` and press Enter to install. Then start the game from Steam as usual.
