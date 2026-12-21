@@ -1,12 +1,12 @@
-![Cuphead Unlock FPS: the mod title beside a film strip with a bouncing ball](assets/cover.jpg)
+![Cuphead Unlock FPS: Cuphead and Mugman beside the mod title](assets/cover.jpg)
 
 # Cuphead Unlock FPS
 
 **English** | [Português](README.pt-BR.md)
 
-A mod that removes Cuphead's 60 FPS cap on Windows while keeping the game's original speed.
+A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, while keeping the game's original speed.
 
-> **Status:** the code in the generated DLL has been validated, and the smoothing was tested in a simulation from 60 to 500 FPS. In a real session with the first version, the game ran at about 236 FPS. A full playthrough and a G-SYNC/FreeSync check are still pending.
+> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 60 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
 
 ## What the mod does
 
@@ -18,57 +18,35 @@ A mod that removes Cuphead's 60 FPS cap on Windows while keeping the game's orig
 
 **What it does not do:** the hand-drawn art still plays at about 24 drawings per second. The mod does not create new drawings in between. It also cannot switch G-SYNC or FreeSync on, because that setting belongs to the graphics driver and the monitor. See [G-SYNC and FreeSync](#g-sync-and-freesync).
 
-## Tutorial
+## Install on Windows
 
-This repository contains no game files. You generate the DLL from your own copy of Cuphead.
+You need Cuphead on Windows 10 or 11. There is nothing else to install.
 
-### 1. Set up the tools
+1. Close Cuphead.
+2. Download **[CupheadUnlockFPS.exe](https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest/download/CupheadUnlockFPS.exe)**.
+3. Open it. It finds the Steam copy of the game by itself. If it does not, click **Change...** and choose the folder that contains `Cuphead.exe`.
+4. Click **Install mod**, wait for the "Done!" message and start the game normally.
 
-On Windows, open PowerShell as administrator, install WSL with Ubuntu 24.04, and restart if asked:
+Windows may show a blue "Windows protected your PC" warning, because the program has no paid digital signature. To continue, click **More info > Run anyway**. The program is built by GitHub from the code on this page, and the [release page](https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest) lists its SHA-256 checksum.
 
-```powershell
-wsl --install -d Ubuntu-24.04
-```
+## Install on Linux and Steam Deck
 
-Then, in the Ubuntu terminal:
+Cuphead has no native Linux version. These steps are for the Windows version running through Steam and Proton, on 64-bit (x86-64) systems. On Steam Deck, switch to Desktop Mode first.
 
-```bash
-sudo apt update
-sudo apt install -y git curl unzip dotnet-sdk-8.0 mono-complete
-```
-
-### 2. Download the project
+1. Close Cuphead.
+2. Open a terminal (Konsole on Steam Deck), paste this and press Enter:
 
 ```bash
-git clone https://github.com/Vevo999/Cuphead-Unlock-FPS.git
-cd Cuphead-Unlock-FPS
+curl -fL -o ~/cuphead-unlock-fps https://github.com/Vevo999/Cuphead-Unlock-FPS/releases/latest/download/cuphead-unlock-fps-linux && chmod +x ~/cuphead-unlock-fps && ~/cuphead-unlock-fps
 ```
 
-You can also use **Code > Download ZIP** on the project page.
+3. Type `1` and press Enter to install. Then start the game from Steam as usual.
 
-### 3. Generate the DLL
+If the game is not found, the program asks for the folder. In Steam, **Manage > Browse local files** shows it.
 
-In Steam, right-click Cuphead and choose **Manage > Browse local files** to find the game folder. In WSL, `C:\` becomes `/mnt/c/`:
+## Uninstall
 
-```bash
-./build.sh "/mnt/c/Program Files (x86)/Steam/steamapps/common/Cuphead/Cuphead_Data/Managed"
-```
-
-The `Assembly-CSharp.dll` used must be the **original**. If the mod is already installed, pass the backup as the second argument:
-
-```bash
-M="/mnt/c/Program Files (x86)/Steam/steamapps/common/Cuphead/Cuphead_Data/Managed"
-./build.sh "$M" "$M/Assembly-CSharp.dll.bak"
-```
-
-The result is `build/out/Assembly-CSharp.dll`.
-
-### 4. Install
-
-1. Close the game.
-2. In `Cuphead_Data\Managed`, rename `Assembly-CSharp.dll` to `Assembly-CSharp.dll.bak`.
-3. Copy the generated DLL into that folder. In the Ubuntu terminal, `explorer.exe build/out` opens the folder it is in.
-4. Start the game. The mod already turns VSync off.
+Open the same program again and choose **Remove mod**. On Linux, run `~/cuphead-unlock-fps` and type `2`. The original file comes back from the copy saved during installation. **Verify integrity of game files** in Steam also restores it.
 
 ## G-SYNC and FreeSync
 
@@ -80,7 +58,9 @@ First turn on G-SYNC, FreeSync or Adaptive-Sync in the monitor's own menu, if it
 
 **Limit the FPS:** G-SYNC and FreeSync only work inside the monitor's range. With VSync off, going above the refresh rate brings tearing back. The mod sets no limit, so use the driver's limiter or RivaTuner (RTSS) and stay at least 3 FPS below the monitor, such as 141 FPS at 144 Hz. In the NVIDIA Control Panel, the option is **Manage 3D settings > Max Frame Rate**.
 
-**Exclusive fullscreen (optional, not tested with this mod):** in Steam, open **Properties > Launch Options** for Cuphead and enter:
+**Linux:** variable refresh rate is set in the desktop's display settings. On Steam Deck, the frame limit in the quick access menu still applies.
+
+**Exclusive fullscreen (Windows, optional, not tested with this mod):** in Steam, open **Properties > Launch Options** for Cuphead and enter:
 
 ```text
 -window-mode exclusive
@@ -88,23 +68,30 @@ First turn on G-SYNC, FreeSync or Adaptive-Sync in the monitor's own menu, if it
 
 With VSync off, slight tearing can still appear when the frame time varies.
 
-## Uninstall
-
-Delete the new `Assembly-CSharp.dll` and rename `Assembly-CSharp.dll.bak` back to `Assembly-CSharp.dll`. Verifying the game files in Steam also restores the original.
-
 ## Troubleshooting
 
 - **The game stays at the monitor's refresh rate:** check whether VSync or an FPS limit is forced in your graphics driver's control panel.
 - **The VSync option goes back to off:** this is expected. The mod keeps it off.
-- **The generator stops with an error:** the DLL is already modified or comes from another game version. The mod targets the Unity 2017.4.9 version.
-- **The mod disappeared after an update:** Steam restored the original DLL. Generate the mod again from it.
+- **"This game version is not supported":** the game file comes from another version or was changed by another mod. The mod targets the Unity 2017.4.9 version. Verify the game files in Steam and try again.
+- **"The game file could not be changed":** close Cuphead completely and try again.
+- **The mod disappeared after an update:** Steam restored the original file. Open the program and install again.
 
-## Code layout
+## For developers
 
-- `src/Helper/CupheadFps.cs`: movement smoothing and the 60 Hz pace, and VSync kept off, embedded in the final DLL.
-- `src/Patcher/Program.cs`: applies the changes with Mono.Cecil.
-- `build.sh`: compiles, patches and merges everything.
+Players do not need this part. With the .NET 8 SDK on Windows or Linux, and without any game file:
+
+```bash
+dotnet build src/Installer -c Release -f net472      # Windows program
+dotnet publish src/Installer -c Release -f net8.0    # Linux program
+```
+
+- `src/Helper`: movement smoothing, the 60 Hz pace and VSync kept off. It is merged into the game's own DLL during installation.
+- `src/Installer`: finds the game, makes the backup, applies the changes with Mono.Cecil and ILRepack, and undoes them.
+- `src/Stubs`: signatures of the few Unity and game types the helper uses, with no implementation.
+- `test/smoke.sh`: the installer check that GitHub runs on Windows and Linux.
 
 ## Credits
 
-Cuphead, its characters and its art belong to [Studio MDHR](https://studiomdhr.com). This repository does not include them. This is an unofficial fan mod, not affiliated with or endorsed by the studio. Please support the creators by buying the game.
+Cuphead, its characters and its art belong to [Studio MDHR](https://studiomdhr.com). The cover uses the studio's official art, only to identify the game, and will be removed if the studio asks. This repository contains no other game files. This is an unofficial fan mod, not affiliated with or endorsed by the studio. Please support the creators by buying the game.
+
+The installer uses [Mono.Cecil](https://github.com/jbevain/cecil), [ILRepack](https://github.com/gluck/il-repack) and, on Linux, [.NET](https://github.com/dotnet/runtime). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -1,0 +1,54 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet build src/Installer -c Release -f net472
+      - run: mkdir dist && cp src/Installer/bin/Release/net472/CupheadUnlockFPS.exe dist/
+      - run: test/smoke.sh dist/CupheadUnlockFPS.exe
+      - name: The window opens
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/CupheadUnlockFPS.exe -PassThru
+          Start-Sleep 8
+          $p.Refresh()
+          if ($p.HasExited -or $p.MainWindowTitle -ne 'Cuphead Unlock FPS') { throw "window: exited=$($p.HasExited) title=$($p.MainWindowTitle)" }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/* }
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet publish src/Installer -c Release -f net8.0
+      - run: mkdir dist && cp src/Installer/bin/Release/net8.0/linux-x64/publish/cuphead-unlock-fps-linux dist/
+      - run: test/smoke.sh dist/cuphead-unlock-fps-linux
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/* }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - run: cd dist && sha256sum * | tee SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "Cuphead Unlock FPS ${GITHUB_REF_NAME#v}" --notes-file RELEASE_NOTES.md
+        env:
+          GH_TOKEN: ${{ github.token }}

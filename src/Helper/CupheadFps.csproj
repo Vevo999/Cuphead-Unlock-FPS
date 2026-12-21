@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Stubs/CoreModule/UnityEngine.CoreModule.csproj" />
+    <ProjectReference Include="../Stubs/UIModule/UnityEngine.UIModule.csproj" />
+    <ProjectReference Include="../Stubs/Game/Assembly-CSharp.csproj" />
+  </ItemGroup>
+</Project>

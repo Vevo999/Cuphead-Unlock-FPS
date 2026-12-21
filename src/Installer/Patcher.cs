@@ -1,12 +1,14 @@
 using System;using System.Linq;using System.Collections.Generic;using Mono.Cecil;using Mono.Cecil.Cil;using Mono.Cecil.Rocks;
-class P{
- static ModuleDefinition m,h;static TypeDefinition H;static int n;
- static MethodReference R(string s)=>m.ImportReference(H.Methods.Single(x=>x.Name==s));
+namespace CupheadUnlockFPS.Installer{
+/// Edits a game assembly that already has the helper merged in.
+static class Patcher{
+ static ModuleDefinition m;static TypeDefinition H;static int n;
+ static MethodReference R(string s)=>H.Methods.Single(x=>x.Name==s);
  static TypeDefinition T(string s)=>m.GetType(s)??throw new Exception("type "+s);
  static MethodDefinition M(string t,string s)=>T(t).Methods.Single(x=>x.Name==s);
  static MethodDefinition Co(string t,string s){var c=T(t).NestedTypes.Where(x=>x.Name.StartsWith("<"+s+">")).ToList();if(c.Count!=1)throw new Exception($"co {t}.{s} {c.Count}");return c[0].Methods.Single(x=>x.Name=="MoveNext");}
  static bool K(Instruction i,float v)=>i.OpCode==OpCodes.Ldc_R4&&Math.Abs((float)i.Operand-v)<1e-5f;
- static void Log(string s){n++;Console.WriteLine(s);}
+ static void Log(string s){n++;}
  static void Fixed(string t,string s)=>FixedM(Co(t,s),t+"."+s);
  static void FixedM(MethodDefinition d,string nm){ // every "yield return null" becomes a 60 Hz wait
   var b=d.Body;var ins=b.Instructions;int c=0;
@@ -21,12 +23,16 @@ class P{
  static void Scale(MethodDefinition d,Func<MethodReference,bool> f,float v){var p=d.Body.GetILProcessor();var c=d.Body.Instructions.Where(i=>i.Operand is MethodReference r&&f(r)).ToList();
   if(c.Count!=1)throw new Exception($"{d.FullName}: {c.Count} calls");p.InsertBefore(c[0],p.Create(OpCodes.Ldc_R4,v));p.InsertBefore(c[0],p.Create(OpCodes.Mul));Log($"scale {d.FullName}");}
  static void Persist(string t,string s){int c=0;foreach(var i in Co(t,s).Body.Instructions)if(i.OpCode==OpCodes.Newobj&&((MethodReference)i.Operand).DeclaringType.Name=="WaitForFrameTimePersistent"){i.OpCode=OpCodes.Call;i.Operand=R("PerFrame");c++;}if(c!=1)throw new Exception(t);Log($"wait  {t}.{s}");}
- static void Main(string[] a){
-  var res=new DefaultAssemblyResolver();res.AddSearchDirectory(a[0]);var rp=new ReaderParameters{AssemblyResolver=res};
-  m=ModuleDefinition.ReadModule(a[1],rp);h=ModuleDefinition.ReadModule(a[2],rp);H=h.GetType("CupheadUnlockFPS.FpsUnlock");
-  foreach(var t in m.GetTypes())foreach(var x in t.Methods.Where(x=>x.HasBody))x.Body.SimplifyMacros();
+ static IEnumerable<MethodDefinition> Bodies()=>m.GetTypes().Where(x=>!x.FullName.StartsWith("CupheadUnlockFPS.")).SelectMany(x=>x.Methods).Where(x=>x.HasBody);
+ public static bool IsPatched(string file){using(var x=ModuleDefinition.ReadModule(file))return x.GetType("CupheadUnlockFPS.FpsUnlock")!=null;}
+ public static int Apply(string managed,string merged,string output){
+  n=0;using(var res=new DefaultAssemblyResolver()){res.AddSearchDirectory(managed);
+  using(m=ModuleDefinition.ReadModule(merged,new ReaderParameters{AssemblyResolver=res}))return Edit(output);}}
+ static int Edit(string output){
+  H=T("CupheadUnlockFPS.FpsUnlock");
+  foreach(var x in Bodies())x.Body.SimplifyMacros();
   // cap
-  int cap=0;foreach(var t in m.GetTypes())foreach(var x in t.Methods.Where(x=>x.HasBody))foreach(var i in x.Body.Instructions)if(i.Operand is MethodReference r&&r.Name=="set_targetFrameRate"){
+  int cap=0;foreach(var x in Bodies())foreach(var i in x.Body.Instructions)if(i.Operand is MethodReference r&&r.Name=="set_targetFrameRate"){
    if(i.Previous.OpCode!=OpCodes.Ldc_I4||(int)i.Previous.Operand!=60)throw new Exception("cap");i.Previous.Operand=-1;cap++;Log("uncap "+x.FullName);}
   if(cap!=2)throw new Exception("caps "+cap);
   {var b=M("CupheadStartScene","Awake").Body;b.GetILProcessor().InsertBefore(b.Instructions[0],Instruction.Create(OpCodes.Call,R("Install")));}
@@ -50,6 +56,6 @@ ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move
   foreach(var (t,s) in new[]{("WinScreen","rotate_bg_cr"),("FlyingBirdLevelGarbage","not_boot_cr"),("FlowerLevelPollenProjectile","rotate_cr")}){var d=Co(t,s);Unstep(d,2);Scale(d,r=>r.Name=="Rotate",24f/60f);}
   {var d=Co("TreePlatformingLevelButterfly","move_cr");Unstep(d,2,1f/12f);Scale(d,r=>r.Name=="op_Multiply",12f/60f);}
   Persist("FlyingCowboyLevelDebris","squash_cr");Persist("FlyingCowboyLevelBackshot","growBullet");Persist("ChessQueenLevelLionDeathPart","grow_cr");Persist("ChessKnightLevelKnightDeathArmor","grow_cr");Persist("FlyingCowboyLevelRicochetDebris","shadowScale_cr");
-  foreach(var t in m.GetTypes())foreach(var x in t.Methods.Where(x=>x.HasBody))x.Body.OptimizeMacros();
-  m.Write(a[3]);Console.WriteLine($"{n} edits");
- }}
+  foreach(var x in Bodies())x.Body.OptimizeMacros();
+  m.Write(output);return n;
+ }}}
