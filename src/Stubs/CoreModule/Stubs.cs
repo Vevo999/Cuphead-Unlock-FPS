@@ -43,6 +43,39 @@ namespace UnityEngine
         public bool enabled { get { throw null; } set { } }
         public Bounds bounds { get { throw null; } }
         public int sortingLayerID { get { throw null; } set { } }
+        public int sortingOrder { get { throw null; } set { } }
+    }
+
+    public sealed class SpriteRenderer : Renderer
+    {
+        public Sprite sprite { get { throw null; } set { } }
+    }
+
+    public sealed class Sprite : Object
+    {
+        public static Sprite Create(Texture2D texture, Rect rect, Vector2 pivot, float pixelsPerUnit) { throw null; }
+    }
+
+    public enum TextureWrapMode { Repeat = 0, Clamp = 1 }
+
+    public class Texture : Object
+    {
+        public virtual int width { get { throw null; } set { } }
+        public virtual int height { get { throw null; } set { } }
+        public TextureWrapMode wrapMode { get { throw null; } set { } }
+    }
+
+    public sealed class Texture2D : Texture
+    {
+        public Texture2D(int width, int height) { }
+        public void SetPixel(int x, int y, Color color) { }
+        public void Apply() { }
+    }
+
+    public struct Vector2
+    {
+        public float x, y;
+        public Vector2(float x, float y) { throw null; }
     }
 
     public struct Bounds
@@ -108,6 +141,7 @@ namespace UnityEngine
     public struct Color
     {
         public float r, g, b, a;
+        public Color(float r, float g, float b, float a) { throw null; }
     }
 
     public struct Matrix4x4
@@ -155,6 +189,7 @@ namespace UnityEngine
     public struct Vector3
     {
         public float x, y, z;
+        public Vector3(float x, float y, float z) { throw null; }
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t) { throw null; }
         public static float Distance(Vector3 a, Vector3 b) { throw null; }
     }

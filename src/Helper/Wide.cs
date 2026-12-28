@@ -62,6 +62,31 @@ namespace CupheadUnlockFPS
             "scene_level_house_elder_kettle", "scene_level_dice_gate", "scene_level_kitchen", "scene_level_shmup_tutorial"
         };
 
+        // Stages where a reflection repeats faces or large objects, or whose scenery could not be checked.
+        // Their sides fade into black instead: how far, in units of the original 1280 wide picture, on each side.
+        private static readonly Dictionary<string, Fade> faded = new Dictionary<string, Fade>
+        {
+            // The castle has real art past the original picture on the right, so that side fades later.
+            { "scene_level_baroness", new Fade(55f, 115f) },
+            { "scene_level_train", new Fade(70f, 70f) },
+            { "scene_level_dice_palace_chips", new Fade(70f, 70f) },
+            { "scene_level_dice_palace_cigar", new Fade(70f, 70f) },
+            { "scene_level_dice_palace_rabbit", new Fade(70f, 70f) },
+            { "scene_level_dice_palace_eight_ball", new Fade(70f, 70f) },
+            { "scene_level_flying_genie", new Fade(70f, 70f) },
+            { "scene_level_airplane", new Fade(70f, 70f) },
+            { "scene_level_old_man", new Fade(70f, 70f) },
+            { "scene_level_snow_cult", new Fade(70f, 70f) },
+            { "scene_level_graveyard", new Fade(70f, 70f) },
+            { "scene_level_chess_queen", new Fade(70f, 70f) },
+        };
+
+        private class Fade
+        {
+            public readonly float left, right;
+            public Fade(float left, float right) { this.left = left; this.right = right; }
+        }
+
         // Enemies and vehicles here turn back at the edge of the picture, which must stay where it was.
         private static readonly HashSet<string> originalEdges = new HashSet<string>
         {
@@ -69,6 +94,7 @@ namespace CupheadUnlockFPS
         };
 
         private static AbstractCupheadGameCamera current;
+        private static Fade fade;
         private static bool filled;
         private static bool keepEdges;
         private static Limits limits;
@@ -129,6 +155,7 @@ namespace CupheadUnlockFPS
             if (camera == null) return;
             string scene = camera.gameObject.scene.name;
             scenes.TryGetValue(scene, out limits);
+            faded.TryGetValue(scene, out fade);
             filled = camera is CupheadLevelCamera && !framed.Contains(scene);
             keepEdges = originalEdges.Contains(scene);
             stage = filled && !scene.Contains("platforming");
