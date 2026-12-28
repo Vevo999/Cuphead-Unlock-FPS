@@ -6,9 +6,19 @@
 
 A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, while keeping the game's original speed.
 
-> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, the FPS limit inside the game, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
+## Choose your version
 
-**Have a 21:9 or 32:9 screen?** Use the separate **[Ultrawide version](ultrawide/README.md)**. It includes everything here and also fills the sides without stretching or cropping. Install only one of the two.
+| | FPS-only | Ultrawide |
+| --- | --- | --- |
+| **Your screen** | 16:9 (1920x1080, 2560x1440, 3840x2160) | 21:9 or 32:9 (3440x1440, 5120x1440) |
+| **Windows** | [Download the installer](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/download/CupheadUnlockFPS.exe) | [Download the installer](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/ultrawide/download/CupheadUnlockFPS-Ultrawide.exe) |
+| **Linux and Steam Deck** | [Install command](#install-on-linux-and-steam-deck) | [Install command](ultrawide/README.md#install-on-linux-and-steam-deck) |
+| **Tutorial** | This page | [Ultrawide page](ultrawide/README.md) |
+| **Steam guide** | [Open the guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3860812272) | [Open the guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3865295653) |
+
+The ultrawide version includes everything here and also fills the sides without stretching or cropping. It has not been tested in the running game yet. Install only one of the two.
+
+> **Status of the FPS-only version:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, the FPS limit inside the game, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
 
 ## What the mod does
 

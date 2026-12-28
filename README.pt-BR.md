@@ -6,9 +6,19 @@
 
 Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e mantém a velocidade original do jogo.
 
-> **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o limite de FPS dentro do jogo, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
+## Escolha a sua versão
 
-**Tem uma tela 21:9 ou 32:9?** Use a **[versão Ultrawide](ultrawide/README.pt-BR.md)**, que é separada. Ela inclui tudo o que está aqui e também preenche as laterais sem esticar nem cortar. Instale só uma das duas.
+| | Só FPS | Ultrawide |
+| --- | --- | --- |
+| **Sua tela** | 16:9 (1920x1080, 2560x1440, 3840x2160) | 21:9 ou 32:9 (3440x1440, 5120x1440) |
+| **Windows** | [Baixar o instalador](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/download/CupheadUnlockFPS.exe) | [Baixar o instalador](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/ultrawide/download/CupheadUnlockFPS-Ultrawide.exe) |
+| **Linux e Steam Deck** | [Comando de instalação](#instalar-no-linux-e-no-steam-deck) | [Comando de instalação](ultrawide/README.pt-BR.md#instalar-no-linux-e-no-steam-deck) |
+| **Tutorial** | Esta página | [Página da ultrawide](ultrawide/README.pt-BR.md) |
+| **Guia da Steam** | [Abrir o guia](https://steamcommunity.com/sharedfiles/filedetails/?id=3860811328) | [Abrir o guia](https://steamcommunity.com/sharedfiles/filedetails/?id=3865294209) |
+
+A versão ultrawide inclui tudo o que está aqui e também preenche as laterais sem esticar nem cortar. Ela ainda não foi testada com o jogo rodando. Instale só uma das duas.
+
+> **Estado da versão só FPS:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o limite de FPS dentro do jogo, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
 
 ## O que o mod faz
 
