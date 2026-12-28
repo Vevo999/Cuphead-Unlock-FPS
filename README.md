@@ -13,7 +13,7 @@ A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, 
 | **Your screen** | 16:9 (1920x1080, 2560x1440, 3840x2160) | 21:9 or 32:9 (3440x1440, 5120x1440) |
 | **Windows** | [Download the installer](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/download/CupheadUnlockFPS.exe) | [Download the installer](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/ultrawide/download/CupheadUnlockFPS-Ultrawide.exe) |
 | **Linux and Steam Deck** | [Install command](#install-on-linux-and-steam-deck) | [Install command](ultrawide/README.md#install-on-linux-and-steam-deck) |
-| **Tutorial** | This page | [Ultrawide page](ultrawide/README.md) |
+| **Tutorial** | [This page](#install-on-windows) | [Short version](#ultrawide-tutorial) or [full page](ultrawide/README.md) |
 | **Steam guide** | [Open the guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3860812272) | [Open the guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3865295653) |
 
 The ultrawide version includes everything here and also fills the sides without stretching or cropping. It has not been tested in the running game yet. Install only one of the two.
@@ -55,6 +55,27 @@ curl -fL -o ~/cuphead-unlock-fps https://github.com/Vevo999/Cuphead-Unlock-FPS/r
 3. Type `1` and press Enter to install. Then start the game from Steam as usual.
 
 If the game is not found, the program asks for the folder. In Steam, **Manage > Browse local files** shows it.
+
+## Ultrawide tutorial
+
+For 21:9 and 32:9 screens. If you already use the FPS-only version, you do not need to remove it first.
+
+**On Windows:**
+
+1. Close Cuphead.
+2. Download **[CupheadUnlockFPS-Ultrawide.exe](https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/ultrawide/download/CupheadUnlockFPS-Ultrawide.exe)** and open it.
+3. Click **Install mod** (or **Install again**, if you already use the FPS-only version) and wait for the "Done!" message.
+4. Start the game and choose your screen's own resolution in the options, such as 3440x1440.
+
+**On Linux:** close Cuphead, paste this into a terminal, press Enter and type `1`. Then start the game from Steam and choose your screen's resolution.
+
+```bash
+curl -fL -o ~/cuphead-unlock-fps-ultrawide https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/ultrawide/download/cuphead-unlock-fps-ultrawide-linux && chmod +x ~/cuphead-unlock-fps-ultrawide && ~/cuphead-unlock-fps-ultrawide
+```
+
+**What you will see:** the picture keeps its original height and shape, and the camera opens to the sides. Depending on the stage, the sides show extra scenery, a mirror image of the scenery or a soft fade to black. Menus, shops and cutscenes keep the original black bars.
+
+The [full ultrawide tutorial](ultrawide/README.md) has the [stage-by-stage list](ultrawide/README.md#stage-by-stage), [what changes while you play](ultrawide/README.md#what-changes-while-you-play), [how to try it on a 16:9 screen](ultrawide/README.md#try-it-on-a-169-screen) and [how to switch versions or uninstall](ultrawide/README.md#switch-versions-or-uninstall).
 
 ## Uninstall
 
