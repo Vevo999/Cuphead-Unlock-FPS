@@ -1,3 +1,5 @@
+![Cuphead Unlock FPS Ultrawide: título do mod ao lado de Cuphead e Mugman](assets/cover.jpg)
+
 # Cuphead Unlock FPS Ultrawide
 
 [English](README.md) | **Português** | [Versão só FPS](../README.pt-BR.md)
@@ -109,4 +111,4 @@ dotnet publish src/Installer -c Release -f net8.0 -p:Ultrawide=true
 
 ## Créditos
 
-Cuphead, seus personagens e sua arte pertencem ao [Studio MDHR](https://studiomdhr.com). Este é um mod de fã, não oficial, sem vínculo com o estúdio nem aprovação dele. Apoie os criadores comprando o jogo. Ferramentas usadas: [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+Cuphead, seus personagens e sua arte pertencem ao [Studio MDHR](https://studiomdhr.com). Este é um mod de fã, não oficial, sem vínculo com o estúdio nem aprovação dele. A capa usa a arte oficial do estúdio apenas para identificar o jogo. Apoie os criadores comprando o jogo. Ferramentas usadas: [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
