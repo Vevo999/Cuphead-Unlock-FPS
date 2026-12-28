@@ -20,7 +20,7 @@ namespace CupheadUnlockFPS.Installer
 
         public MainForm()
         {
-            base.Text = "Cuphead Unlock FPS";
+            base.Text = UiText.Title;
             Font = SystemFonts.MessageBoxFont;
             AutoScaleMode = AutoScaleMode.Font;
             FormBorderStyle = FormBorderStyle.FixedDialog;

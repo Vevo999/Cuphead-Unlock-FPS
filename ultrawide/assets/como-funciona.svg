@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="As três formas de preencher as laterais: cenário sobrando, espelho e escurecimento">
+<rect width="960" height="560" rx="12" fill="#f6efe0"/>
+<defs><linearGradient id="r"><stop offset="0" stop-color="#1b1712" stop-opacity="0"/><stop offset=".45" stop-color="#1b1712"/></linearGradient><linearGradient id="l" x1="1" x2="0"><stop offset="0" stop-color="#1b1712" stop-opacity="0"/><stop offset=".45" stop-color="#1b1712"/></linearGradient>
+<g id="s"><rect width="284" height="160" fill="#9fd0d6"/><circle cx="226" cy="38" r="17" fill="#f2c14e"/><path d="M0 118 Q70 62 142 110 T284 96 V160 H0Z" fill="#7da35a"/><rect y="132" width="284" height="28" fill="#c79a5b"/><g id="t"><rect x="22" y="84" width="9" height="50" fill="#7a4b2a"/><circle cx="26" cy="74" r="22" fill="#4f7d3f"/></g><rect x="250" y="112" width="6" height="22" fill="#7a4b2a"/><circle cx="253" cy="104" r="13" fill="#4f7d3f"/></g></defs>
+<svg x="512" y="28" width="380" height="160" viewBox="0 0 380 160">
+<rect width="380" height="160" fill="#9fd0d6"/><path d="M0 126 Q24 118 48 118 Q118 62 190 110 T332 96 Q356 92 380 104 V160 H0Z" fill="#7da35a"/><rect y="132" width="380" height="28" fill="#c79a5b"/><rect x="352" y="106" width="7" height="28" fill="#7a4b2a"/><circle cx="355" cy="96" r="16" fill="#4f7d3f"/><use href="#t" x="48"/><circle cx="274" cy="38" r="17" fill="#f2c14e"/><rect x="298" y="112" width="6" height="22" fill="#7a4b2a"/><circle cx="301" cy="104" r="13" fill="#4f7d3f"/>
+<g stroke="#1b1712" stroke-width="2" stroke-dasharray="5 5" opacity=".75"><path d="M48 0V160M332 0V160"/></g></svg>
+<rect x="512" y="28" width="380" height="160" fill="none" stroke="#1b1712" stroke-width="3"/>
+<text x="48" y="76" font-size="25" font-weight="700" fill="#8c2b1d">1. Cenário sobrando</text>
+<text x="48" y="108" font-size="18" fill="#2b241b">O jogo já tem desenho além das</text>
+<text x="48" y="133" font-size="18" fill="#2b241b">bordas, e o mod o mostra.</text>
+<svg x="512" y="204" width="380" height="160" viewBox="0 0 380 160">
+<g transform="translate(48 0) scale(-1 1)"><use href="#s"/></g><g transform="translate(616 0) scale(-1 1)"><use href="#s"/></g><use href="#s" x="48"/>
+<g stroke="#1b1712" stroke-width="2" stroke-dasharray="5 5" opacity=".75"><path d="M48 0V160M332 0V160"/></g></svg>
+<rect x="512" y="204" width="380" height="160" fill="none" stroke="#1b1712" stroke-width="3"/>
+<text x="48" y="252" font-size="25" font-weight="700" fill="#8c2b1d">2. Espelho</text>
+<text x="48" y="284" font-size="18" fill="#2b241b">Onde o desenho acaba, o cenário</text>
+<text x="48" y="309" font-size="18" fill="#2b241b">continua refletido.</text>
+<svg x="512" y="380" width="380" height="160" viewBox="0 0 380 160">
+<g transform="translate(48 0) scale(-1 1)"><use href="#s"/></g><g transform="translate(616 0) scale(-1 1)"><use href="#s"/></g><use href="#s" x="48"/>
+<rect width="48" height="160" fill="url(#l)"/><rect x="332" width="48" height="160" fill="url(#r)"/>
+<g stroke="#1b1712" stroke-width="2" stroke-dasharray="5 5" opacity=".75"><path d="M48 0V160M332 0V160"/></g></svg>
+<rect x="512" y="380" width="380" height="160" fill="none" stroke="#1b1712" stroke-width="3"/>
+<text x="48" y="428" font-size="25" font-weight="700" fill="#8c2b1d">3. Escurecimento</text>
+<text x="48" y="460" font-size="18" fill="#2b241b">Onde o reflexo fica estranho, as</text>
+<text x="48" y="485" font-size="18" fill="#2b241b">laterais escurecem aos poucos.</text>
+</svg>

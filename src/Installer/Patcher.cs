@@ -4,7 +4,9 @@ namespace CupheadUnlockFPS.Installer{
 static class Patcher{
  static ModuleDefinition m;static TypeDefinition H;static int n;
  static MethodReference R(string s)=>H.Methods.Single(x=>x.Name==s);
+#if ULTRAWIDE
  static MethodReference W(string s)=>M("CupheadUnlockFPS.Wide",s);
+#endif
  static TypeDefinition T(string s)=>m.GetType(s)??throw new Exception("type "+s);
  static MethodDefinition M(string t,string s)=>T(t).Methods.Single(x=>x.Name==s);
  static MethodDefinition Co(string t,string s){var c=T(t).NestedTypes.Where(x=>x.Name.StartsWith("<"+s+">")).ToList();if(c.Count!=1)throw new Exception($"co {t}.{s} {c.Count}");return c[0].Methods.Single(x=>x.Name=="MoveNext");}
@@ -31,10 +33,12 @@ static class Patcher{
  static void Scale(MethodDefinition d,Func<MethodReference,bool> f,float v){var p=d.Body.GetILProcessor();var c=d.Body.Instructions.Where(i=>i.Operand is MethodReference r&&f(r)).ToList();
   if(c.Count!=1)throw new Exception($"{d.FullName}: {c.Count} calls");p.InsertBefore(c[0],p.Create(OpCodes.Ldc_R4,v));p.InsertBefore(c[0],p.Create(OpCodes.Mul));Log($"scale {d.FullName}");}
  static void Persist(string t,string s){int c=0;foreach(var i in Co(t,s).Body.Instructions)if(i.OpCode==OpCodes.Newobj&&((MethodReference)i.Operand).DeclaringType.Name=="WaitForFrameTimePersistent"){i.OpCode=OpCodes.Call;i.Operand=R("PerFrame");c++;}if(c!=1)throw new Exception(t);Log($"wait  {t}.{s}");}
+#if ULTRAWIDE
  // Swaps instructions for calls into the ultrawide code.
  static void Swap(MethodDefinition d,int expect,Func<Instruction,bool> f,string to){int c=0;foreach(var i in d.Body.Instructions)if(f(i)){i.OpCode=OpCodes.Call;i.Operand=W(to);c++;}
   if(c!=expect)throw new Exception($"{d.FullName}: {c} found, expected {expect}");Log($"wide  {d.FullName} x{c}");}
  static bool Calls(Instruction i,string s)=>i.Operand is MethodReference r&&r.Name==s;
+#endif
  static IEnumerable<MethodDefinition> Bodies()=>m.GetTypes().Where(x=>!x.FullName.StartsWith("CupheadUnlockFPS.")).SelectMany(x=>x.Methods).Where(x=>x.HasBody);
  public static bool IsPatched(string file){using(var x=ModuleDefinition.ReadModule(file))return x.GetType("CupheadUnlockFPS.FpsUnlock")!=null;}
  public static int Apply(string managed,string merged,string output){
@@ -68,6 +72,7 @@ ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move
   foreach(var (t,s) in new[]{("WinScreen","rotate_bg_cr"),("FlyingBirdLevelGarbage","not_boot_cr"),("FlowerLevelPollenProjectile","rotate_cr")}){var d=Co(t,s);Unstep(d,2);Scale(d,r=>r.Name=="Rotate",24f/60f);}
   {var d=Co("TreePlatformingLevelButterfly","move_cr");Unstep(d,2,1f/12f);Scale(d,r=>r.Name=="op_Multiply",12f/60f);}
   Persist("FlyingCowboyLevelDebris","squash_cr");Persist("FlyingCowboyLevelBackshot","growBullet");Persist("ChessQueenLevelLionDeathPart","grow_cr");Persist("ChessKnightLevelKnightDeathArmor","grow_cr");Persist("FlyingCowboyLevelRicochetDebris","shadowScale_cr");
+#if ULTRAWIDE
   // ultrawide: the fixed 16:9 becomes the widest picture the scene can fill
   foreach(var (t,c,to) in new[]{("UpdateRect",3,"Aspect"),("get_Bounds",1,"Edges"),("CalculateContainsBounds",1,"Edges")}){var d=M("AbstractCupheadCamera",t);var p=d.Body.GetILProcessor();
    foreach(var i in d.Body.Instructions.Where(i=>K(i,16f/9f)).ToList())p.InsertAfter(i,p.Create(OpCodes.Call,W(to)));int k=0;
@@ -75,6 +80,7 @@ ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move
   Swap(M("AbstractCupheadGameCamera","Move"),1,i=>Calls(i,"set_position"),"Place");Swap(M("CupheadLevelCamera","SetupCollider"),4,i=>Calls(i,"get_Bounds"),"OriginalBounds");
   {var b=M("AbstractCupheadCamera","LateUpdate").Body;var p=b.GetILProcessor();var f=b.Instructions.Single(i=>Calls(i,"UpdateRect"));p.InsertAfter(f,p.Create(OpCodes.Call,W("LateUpdate")));p.InsertAfter(f,p.Create(OpCodes.Ldarg,b.ThisParameter));}
   {var b=M("PlayerScreenEffectController","UpdateToCamera").Body;var p=b.GetILProcessor();var c=b.Instructions.Single(i=>K(i,360f));p.InsertAfter(c.Next,p.Create(OpCodes.Mul));p.InsertAfter(c.Next,p.Create(OpCodes.Call,W("Cover")));}
+#endif
   foreach(var x in Bodies())x.Body.OptimizeMacros();
   m.Write(output);return n;
  }}}

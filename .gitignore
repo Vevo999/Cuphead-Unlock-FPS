@@ -8,3 +8,4 @@ tools/
 *.assets
 *.bak
 !download/CupheadUnlockFPS.exe
+!ultrawide/download/CupheadUnlockFPS-Ultrawide.exe

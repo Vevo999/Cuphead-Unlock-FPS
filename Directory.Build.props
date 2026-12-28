@@ -3,6 +3,12 @@
     <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Ultrawide)' == 'true'">
+    <DefineConstants>$(DefineConstants);ULTRAWIDE</DefineConstants>
+    <BaseIntermediateOutputPath>obj/ultrawide/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/ultrawide/</BaseOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />

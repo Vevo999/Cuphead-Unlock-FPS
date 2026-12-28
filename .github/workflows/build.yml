@@ -15,6 +15,12 @@ jobs:
         with: { dotnet-version: 8.0.x }
       - run: dotnet build src/Installer -c Release -f net472
       - run: test/smoke.sh src/Installer/bin/Release/net472/CupheadUnlockFPS.exe
+      - name: Ultrawide version
+        run: |
+          dotnet build src/Installer -c Release -f net472 -p:Ultrawide=true
+          test/smoke.sh src/Installer/bin/ultrawide/Release/net472/CupheadUnlockFPS-Ultrawide.exe
+          (cd ultrawide/download && sha256sum -c SHA256SUMS.txt)
+          test/smoke.sh ultrawide/download/CupheadUnlockFPS-Ultrawide.exe
       - name: The published download works
         run: (cd download && sha256sum -c SHA256SUMS.txt) && test/smoke.sh download/CupheadUnlockFPS.exe
       - name: Frame limiter pacing
@@ -22,11 +28,14 @@ jobs:
       - name: The window opens
         shell: pwsh
         run: |
-          $p = Start-Process download/CupheadUnlockFPS.exe -PassThru
-          Start-Sleep 8
-          $p.Refresh()
-          if ($p.HasExited -or $p.MainWindowTitle -ne 'Cuphead Unlock FPS') { throw "window: exited=$($p.HasExited) title=$($p.MainWindowTitle)" }
-          Stop-Process $p
+          foreach ($exe in 'download/CupheadUnlockFPS.exe', 'ultrawide/download/CupheadUnlockFPS-Ultrawide.exe') {
+            $title = if ($exe -like '*Ultrawide*') { 'Cuphead Unlock FPS Ultrawide' } else { 'Cuphead Unlock FPS' }
+            $p = Start-Process $exe -PassThru
+            Start-Sleep 8
+            $p.Refresh()
+            if ($p.HasExited -or $p.MainWindowTitle -ne $title) { throw "window: exited=$($p.HasExited) title=$($p.MainWindowTitle)" }
+            Stop-Process $p
+          }
   linux:
     runs-on: ubuntu-latest
     steps:
@@ -35,5 +44,10 @@ jobs:
         with: { dotnet-version: 8.0.x }
       - run: dotnet publish src/Installer -c Release -f net8.0
       - run: test/smoke.sh src/Installer/bin/Release/net8.0/linux-x64/publish/cuphead-unlock-fps-linux
+      - name: Ultrawide version
+        run: |
+          dotnet publish src/Installer -c Release -f net8.0 -p:Ultrawide=true
+          test/smoke.sh src/Installer/bin/ultrawide/Release/net8.0/linux-x64/publish/cuphead-unlock-fps-ultrawide-linux
+          test/smoke.sh ultrawide/download/cuphead-unlock-fps-ultrawide-linux
       - name: The published download works
         run: test/smoke.sh download/cuphead-unlock-fps-linux

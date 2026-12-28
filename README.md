@@ -8,6 +8,8 @@ A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, 
 
 > **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, the FPS limit inside the game, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
 
+**Have a 21:9 or 32:9 screen?** Use the separate **[Ultrawide version](ultrawide/README.md)**. It includes everything here and also fills the sides without stretching or cropping. Install only one of the two.
+
 ## What the mod does
 
 - **Unlocks the frame rate:** the game no longer stops at 60 FPS. It runs 5% below your monitor's refresh rate, whatever that rate is. See [The FPS limit](#the-fps-limit).

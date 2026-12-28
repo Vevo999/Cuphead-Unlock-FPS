@@ -178,7 +178,9 @@ namespace CupheadUnlockFPS
         {
             float now = Time.unscaledTime;
             float alpha = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
+#if ULTRAWIDE
             Wide.HideParked();
+#endif
             int live = 0;
             for (int i = 0; i < entries.Count; i++)
             {
@@ -295,7 +297,9 @@ namespace CupheadUnlockFPS
 
         private void Restore()
         {
+#if ULTRAWIDE
             Wide.ShowParked();
+#endif
             if (applied.Count == 0) return;
             for (int i = 0; i < applied.Count; i++)
             {

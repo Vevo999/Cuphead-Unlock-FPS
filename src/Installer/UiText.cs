@@ -26,6 +26,11 @@ namespace CupheadUnlockFPS.Installer
 
         private static string L(string english, string portuguese) { return pt ? portuguese : english; }
 
+#if ULTRAWIDE
+        public const string Title = "Cuphead Unlock FPS Ultrawide";
+#else
+        public const string Title = "Cuphead Unlock FPS";
+#endif
         public static readonly string Folder = L("Cuphead folder", "Pasta do Cuphead");
         public static readonly string Browse = L("Change...", "Alterar...");
         public static readonly string Install = L("Install mod", "Instalar mod");

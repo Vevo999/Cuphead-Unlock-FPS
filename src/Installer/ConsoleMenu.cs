@@ -9,7 +9,7 @@ namespace CupheadUnlockFPS.Installer
     {
         public static int Run()
         {
-            Console.WriteLine("Cuphead Unlock FPS\n");
+            Console.WriteLine(UiText.Title + "\n");
             string folder = GameFinder.Find();
             while (folder == null)
             {

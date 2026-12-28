@@ -1,0 +1,2 @@
+489ec8a82ca6eea05a7165d9fbd4d8919f31744da28a5dcb8cc6ee516d35ee92  CupheadUnlockFPS-Ultrawide.exe
+60ba5f60a54d06c650eb843487c1abe80329f112fd14a5dfc48698ac04774e25  cuphead-unlock-fps-ultrawide-linux

@@ -8,6 +8,8 @@ Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e 
 
 > **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o limite de FPS dentro do jogo, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
 
+**Tem uma tela 21:9 ou 32:9?** Use a **[versão Ultrawide](ultrawide/README.pt-BR.md)**, que é separada. Ela inclui tudo o que está aqui e também preenche as laterais sem esticar nem cortar. Instale só uma das duas.
+
 ## O que o mod faz
 
 - **Libera o FPS:** o jogo deixa de parar em 60. Ele roda 5% abaixo da taxa do seu monitor, seja ela qual for. Veja [O limite de FPS](#o-limite-de-fps).
