@@ -6,7 +6,7 @@
 
 Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e mantém a velocidade original do jogo.
 
-> **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o limite de FPS dentro do jogo, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
+> **Estado:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o limite de FPS dentro do jogo, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck. A imagem ultrawide foi conferida em montagens feitas com o cenário do jogo, não com o jogo rodando.
 
 ## O que o mod faz
 
@@ -15,6 +15,7 @@ Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e 
 - **Mantém a velocidade 1:1:** cerca de 65 trechos de chefes, projéteis e efeitos contavam quadros e acelerariam em FPS alto. Eles agora seguem o ritmo original de 60 passos por segundo.
 - **Suaviza o movimento:** personagens, tiros e inimigos se movem a cada quadro desenhado. As colisões continuam calculadas como no original.
 - **Libera animações feitas por código:** cerca de 20 movimentos presos a 12 ou 24 quadros por segundo, como rotações, balanços e créditos, passam a atualizar a cada quadro.
+- **Preenche telas ultrawide:** as fases e a maioria dos mapas usam a tela inteira, sem esticar nem cortar. Veja [Ultrawide](#ultrawide).
 
 **O que ele não faz:** os desenhos feitos à mão continuam com cerca de 24 por segundo. O mod não cria desenhos novos entre um e outro. Ele também não consegue ligar o G-SYNC ou o FreeSync, porque essa opção pertence ao driver da placa de vídeo e ao monitor. Veja [G-SYNC e FreeSync](#g-sync-e-freesync).
 
@@ -47,6 +48,16 @@ Se o jogo não for encontrado, o programa pede a pasta. Na Steam, **Gerenciar > 
 ## Desinstalar
 
 Abra o mesmo programa e escolha **Remover mod**. No Linux, rode `~/cuphead-unlock-fps` e digite `2`. O arquivo original volta da cópia salva na instalação. A opção **Verificar integridade dos arquivos do jogo** da Steam também o restaura.
+
+## Ultrawide
+
+Em telas mais largas que 16:9, como 21:9 e 32:9, o mod mostra mais nas laterais. Tudo mantém a proporção, e nada do que o jogo original mostra é cortado. Em telas 16:9 nada muda.
+
+- **Onde o jogo tem cenário sobrando,** o mod mostra esse cenário. Isso vale para a maior parte das fases de correr e atirar, os mapas das Ilhas Tinteiro 1 a 3 e da DLC e alguns chefes.
+- **Onde o cenário acaba,** o mod o continua espelhado. Os dois lados do encontro são iguais, então não aparece uma linha de emenda. Jogadores, tiros e vida nunca são espelhados, e inimigos quase nunca: o castelo da Baronesa faz parte do cenário.
+- **O que continua em 16:9:** título, menus, lojas, cenas de história, o mapa do Inferno Tinteiro, a casa do Vovô Chaleira, a padaria do Chef Saltbaker, o portão do Rei Dado e o tutorial de avião. Eles foram desenhados para esse formato.
+
+As paredes invisíveis em volta dos jogadores ficam no lugar original. Os tiros podem ir mais longe antes de sumir, porque mais da fase está visível. Perto do encontro, objetos do fundo podem aparecer duas vezes, e fundos em movimento correm no sentido contrário na parte espelhada.
 
 ## O limite de FPS
 

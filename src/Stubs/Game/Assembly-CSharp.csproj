@@ -3,4 +3,7 @@
     <TargetFramework>net35</TargetFramework>
     <AssemblyVersion>0.0.0.0</AssemblyVersion>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CoreModule/UnityEngine.CoreModule.csproj" />
+  </ItemGroup>
 </Project>

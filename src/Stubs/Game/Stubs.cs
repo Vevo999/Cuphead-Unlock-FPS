@@ -1,5 +1,6 @@
-// Signature of the one game type the helper extends. No game code is included.
+// Signatures of the game types the helper uses. No game code is included.
 using System.Collections;
+using UnityEngine;
 
 public class WaitForFrameTimePersistent : IEnumerator
 {
@@ -10,4 +11,36 @@ public class WaitForFrameTimePersistent : IEnumerator
     public bool MoveNext() { throw null; }
     public void Reset() { throw null; }
     protected virtual float deltaTime() { throw null; }
+}
+
+public abstract class AbstractCupheadCamera : MonoBehaviour
+{
+    public Camera camera { get { throw null; } }
+}
+
+public abstract class AbstractCupheadGameCamera : AbstractCupheadCamera { }
+
+public class CupheadLevelCamera : AbstractCupheadGameCamera
+{
+    public static CupheadLevelCamera Current { get { throw null; } }
+}
+
+public class CupheadMapCamera : AbstractCupheadGameCamera
+{
+    public static CupheadMapCamera Current { get { throw null; } }
+}
+
+public class SceneLoaderCamera : AbstractCupheadCamera { }
+
+namespace UnityStandardAssets.ImageEffects
+{
+    public class BlurOptimized : MonoBehaviour
+    {
+        public enum BlurType { }
+        public int downsample;
+        public float blurSize;
+        public int blurIterations;
+        public BlurType blurType;
+        public Shader blurShader;
+    }
 }

@@ -6,7 +6,7 @@
 
 A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, while keeping the game's original speed.
 
-> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, the FPS limit inside the game, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
+> **Status:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, the FPS limit inside the game, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested. The ultrawide picture was checked with the game's scenery in simulated images, not in the running game.
 
 ## What the mod does
 
@@ -15,6 +15,7 @@ A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, 
 - **Keeps the speed 1:1:** about 65 pieces of boss, projectile and effect code counted frames and would speed up at high FPS. They now follow the original pace of 60 steps per second.
 - **Smooths movement:** characters, shots and enemies move on every rendered frame. Collisions are still calculated as in the original game.
 - **Unlocks code-driven animation:** about 20 movements held to 12 or 24 frames per second, such as rotations, bobbing and the credits, now update on every frame.
+- **Fills ultrawide screens:** stages and most maps use the whole screen without stretching or cropping. See [Ultrawide](#ultrawide).
 
 **What it does not do:** the hand-drawn art still plays at about 24 drawings per second. The mod does not create new drawings in between. It also cannot switch G-SYNC or FreeSync on, because that setting belongs to the graphics driver and the monitor. See [G-SYNC and FreeSync](#g-sync-and-freesync).
 
@@ -47,6 +48,16 @@ If the game is not found, the program asks for the folder. In Steam, **Manage > 
 ## Uninstall
 
 Open the same program again and choose **Remove mod**. On Linux, run `~/cuphead-unlock-fps` and type `2`. The original file comes back from the copy saved during installation. **Verify integrity of game files** in Steam also restores it.
+
+## Ultrawide
+
+On screens wider than 16:9, such as 21:9 and 32:9, the mod shows more at the sides. Everything keeps its shape, and nothing the original game shows is cropped. On 16:9 screens nothing changes.
+
+- **Where the game has extra scenery,** the mod shows it. That covers most of the run and gun stages, the maps of Inkwell Isles 1 to 3 and the DLC, and a few bosses.
+- **Where the scenery ends,** the mod continues it as a mirror image. Both sides of the join match, so there is no visible line. Players, shots and health are never mirrored, and enemies almost never: Baroness Von Bon Bon's castle is part of the scenery.
+- **What stays at 16:9:** title, menus, shops, cutscenes, the Inkwell Hell map, Elder Kettle's house, Chef Saltbaker's bakery, King Dice's gate and the plane tutorial. They were drawn for that shape.
+
+The invisible walls around the players stay in their original place. Shots can fly farther before they disappear, because more of the stage is visible. Near the join, objects in the background can appear twice, and moving backgrounds run in the opposite direction in the mirrored part.
 
 ## The FPS limit
 
