@@ -5,7 +5,7 @@ using UnityStandardAssets.ImageEffects;
 
 namespace CupheadUnlockFPS
 {
-    /// Fills the sides where the art of a stage ends. Each side is drawn by two cameras: one shows the scenery next to
+    /// Fills the sides of the stages without a layer table. Each side is drawn by two cameras: one shows the scenery next to
     /// the edge reflected, so both halves of the join match, and one continues the real characters and shots over it.
     /// Characters, shots and HUD are never reflected.
     public static partial class Wide
@@ -249,10 +249,15 @@ namespace CupheadUnlockFPS
                     GameObject go = r.gameObject;
                     if (IsScenery(r, first) && (visible & 1 << go.layer) != 0) go.layer = SceneryLayer;
                     else if (first && stage && go.activeInHierarchy && Outside(r, camera))
-                        parked.Add(new Parked { renderer = r, transform = r.transform, start = r.transform.position });
+                        Park(r);
                 }
             }
             found.Clear();
+        }
+
+        private static void Park(Renderer r)
+        {
+            parked.Add(new Parked { renderer = r, transform = r.transform, start = r.transform.position });
         }
 
         private static bool IsScenery(Renderer r, bool first)

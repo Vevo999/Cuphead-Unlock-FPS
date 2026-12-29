@@ -1,0 +1,357 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CupheadUnlockFPS
+{
+    /// Fills the sides of a stage layer by layer. The game camera itself opens to the whole screen, so the real art past
+    /// the original picture shows first, and each drawing continues from its own end: clouds, trees and floor never
+    /// share one mirror line. Scrolling scenery gets more real tiles, so it keeps moving in the right direction.
+    public static partial class Wide
+    {
+        /// How many more tiles a scrolling layer gets on each side.
+        private const int ExtraTiles = 2;
+        /// Turns the last few units of a shade into a strip that covers any screen.
+        private const float StretchBy = 400f;
+        /// Puts a copy just in front of the ragged end of its own drawing.
+        private const float Nearer = 0.01f;
+
+        /// The part of a drawing that a copy shows, for one frame of its animation.
+        private class Shape
+        {
+            public Mesh mesh;
+            public Color[] colors;
+        }
+
+        private class Copy
+        {
+            public SpriteRenderer source;
+            public Transform from, to;
+            public GameObject go;
+            public MeshRenderer renderer;
+            public MeshFilter filter;
+            // A mirrored end: the line, and the side it faces. Zero means a whole tile.
+            public float line;
+            public int side;
+            public bool stretch;
+            // A tile: how far from its source, along the scrolling root.
+            public Transform root;
+            public float shift;
+
+            public readonly Dictionary<int, Shape> shapes = new Dictionary<int, Shape>();
+            public Shape shape;
+            public Sprite sprite;
+            public Texture texture;
+            public Color color;
+            public Material material;
+        }
+
+        // Scenery that waits beside the original picture for its turn.
+        private static readonly HashSet<string> waiting = new HashSet<string>
+        {
+            "Crowd_Waiter", "DragonDash", "Car", "ClownHorse", "Preloader"
+        };
+
+        private static readonly List<Copy> copies = new List<Copy>();
+        private static readonly List<Transform> scrollers = new List<Transform>();
+        private static readonly List<SpriteRenderer> tiles = new List<SpriteRenderer>();
+        private static MaterialPropertyBlock block;
+        private static Layer[] layers;
+
+        private static void ResetLayers()
+        {
+            for (int i = 0; i < copies.Count; i++) Drop(copies[i]);
+            copies.Clear();
+            scrollers.Clear();
+            layers = null;
+        }
+
+        private static void Drop(Copy copy)
+        {
+            foreach (Shape shape in copy.shapes.Values) Object.Destroy(shape.mesh);
+            if (copy.go != null) Object.Destroy(copy.go);
+        }
+
+        private static void UpdateLayers(AbstractCupheadGameCamera camera)
+        {
+            if (frames >= FirstScan || FullAspect() <= Original + 0.001f) return;
+            frames++;
+            if (frames == 1) FindLayers(camera);
+            // A little later, when everything has reached its first position.
+            if (frames == FirstScan) FindParked(camera);
+        }
+
+        private static void FindLayers(AbstractCupheadGameCamera camera)
+        {
+            Dictionary<string, Layer> wanted = new Dictionary<string, Layer>();
+            for (int i = 0; i < layers.Length; i++) wanted[layers[i].path] = layers[i];
+            foreach (GameObject root in camera.gameObject.scene.GetRootGameObjects())
+            {
+                root.GetComponentsInChildren(true, found);
+                for (int i = 0; i < found.Count; i++)
+                {
+                    SpriteRenderer r = found[i] as SpriteRenderer;
+                    if (r == null) continue;
+                    if (Scrolls(r)) scrollers.Add(r.transform);
+                    Layer layer;
+                    if (!wanted.TryGetValue(PathOf(r.transform), out layer)) continue;
+                    if (!float.IsNaN(layer.left)) AddEnd(r, layer.left, -1, layer.stretch);
+                    if (!float.IsNaN(layer.right)) AddEnd(r, layer.right, 1, layer.stretch);
+                }
+            }
+            found.Clear();
+        }
+
+        private static string PathOf(Transform t)
+        {
+            string path = t.name;
+            for (t = t.parent; t != null; t = t.parent) path = t.name + "/" + path;
+            return path;
+        }
+
+        private static bool Scrolls(SpriteRenderer r)
+        {
+            r.GetComponents(parts);
+            bool scrolls = false;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                ScrollingSprite a = parts[i] as ScrollingSprite;
+                ScrollingAnimatedSprite b = parts[i] as ScrollingAnimatedSprite;
+                if (a != null) scrolls = a.axis == ScrollingSprite.Axis.X;
+                // The copies that the game makes of this one are switched off.
+                if (b != null) scrolls = b.enabled && b.axis == ScrollingAnimatedSprite.Axis.X;
+            }
+            return scrolls;
+        }
+
+        private static void FindParked(AbstractCupheadGameCamera camera)
+        {
+            foreach (GameObject root in camera.gameObject.scene.GetRootGameObjects())
+            {
+                root.GetComponentsInChildren(true, found);
+                for (int i = 0; i < found.Count; i++)
+                {
+                    Renderer r = found[i];
+                    if (!r.gameObject.activeInHierarchy || r is MeshRenderer || !Outside(r, camera)) continue;
+                    if (Waits(r.transform) || !IsScenery(r, true)) Park(r);
+                }
+            }
+            found.Clear();
+        }
+
+        private static bool Waits(Transform t)
+        {
+            for (; t != null; t = t.parent)
+                if (waiting.Contains(t.name)) return true;
+            return false;
+        }
+
+        private static void AddEnd(SpriteRenderer source, float line, int side, bool stretch)
+        {
+            Copy copy = Add(source);
+            copy.line = line;
+            copy.side = side;
+            copy.stretch = stretch;
+        }
+
+        private static Copy Add(SpriteRenderer source)
+        {
+            Copy copy = new Copy();
+            copy.source = source;
+            copy.from = source.transform;
+            // On its own, not below its source: some scripts of the game go through their children.
+            copy.go = new GameObject("CupheadUnlockFPS layer");
+            copy.to = copy.go.transform;
+            copy.filter = copy.go.AddComponent<MeshFilter>();
+            copy.renderer = copy.go.AddComponent<MeshRenderer>();
+            copy.renderer.enabled = false;
+            copies.Add(copy);
+            return copy;
+        }
+
+        /// The game puts its own tiles below the scrolling object when that object starts. Afterwards, more are added.
+        private static bool AddTiles(Transform root)
+        {
+            Sprite sprite = root.GetComponent<SpriteRenderer>().sprite;
+            Transform first = null, last = null;
+            float step = float.MaxValue;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform child = root.GetChild(i);
+                SpriteRenderer r = child.GetComponent<SpriteRenderer>();
+                float x = child.localPosition.x;
+                if (r == null || r.sprite != sprite || Mathf.Abs(x) < 1f) continue;
+                step = Mathf.Min(step, Mathf.Abs(x));
+                if (first == null || x < first.localPosition.x) first = child;
+                if (last == null || x > last.localPosition.x) last = child;
+            }
+            if (first == null) return false;
+            for (int i = 1; i <= ExtraTiles; i++)
+            {
+                if (first.localPosition.x < 0f) AddTile(root, first, -step * i);
+                if (last.localPosition.x > 0f) AddTile(root, last, step * i);
+            }
+            return true;
+        }
+
+        private static void AddTile(Transform root, Transform tile, float shift)
+        {
+            tile.gameObject.GetComponentsInChildren(true, tiles);
+            for (int i = 0; i < tiles.Count; i++)
+            {
+                Copy copy = Add(tiles[i]);
+                copy.root = root;
+                copy.shift = shift;
+            }
+            tiles.Clear();
+        }
+
+        /// Runs right before rendering, after the smoothing, so each copy moves together with its source.
+        public static void SyncLayers()
+        {
+            if (layers == null || current == null) return;
+            bool wide = FullAspect() > Original + 0.001f;
+            if (wide)
+            {
+                for (int i = scrollers.Count - 1; i >= 0; i--)
+                    if (scrollers[i] == null || AddTiles(scrollers[i])) scrollers.RemoveAt(i);
+            }
+            for (int i = copies.Count - 1; i >= 0; i--)
+            {
+                Copy copy = copies[i];
+                if (copy.source == null)
+                {
+                    Drop(copy);
+                    copies.RemoveAt(i);
+                    continue;
+                }
+                bool on = wide && copy.source.enabled && copy.from.gameObject.activeInHierarchy && copy.source.sprite != null;
+                if (on) Sync(copy);
+                if (copy.renderer.enabled != on) copy.renderer.enabled = on;
+            }
+        }
+
+        private static void Sync(Copy copy)
+        {
+            SpriteRenderer source = copy.source;
+            Vector3 position = copy.from.position;
+            if (copy.side == 0)
+            {
+                Vector3 shift = copy.root.TransformVector(new Vector3(copy.shift, 0f, 0f));
+                position.x += shift.x;
+                position.y += shift.y;
+            }
+            else
+            {
+                position.z -= Nearer;
+            }
+            copy.to.position = position;
+            copy.to.rotation = copy.from.rotation;
+            Vector3 scale = copy.from.lossyScale;
+            if (source.flipX) scale.x = -scale.x;
+            if (source.flipY) scale.y = -scale.y;
+            copy.to.localScale = scale;
+
+            Color color = source.color;
+            bool repaint = color.r != copy.color.r || color.g != copy.color.g || color.b != copy.color.b || color.a != copy.color.a;
+            Sprite sprite = source.sprite;
+            if (copy.shape == null || !ReferenceEquals(sprite, copy.sprite))
+            {
+                int id = sprite.GetInstanceID();
+                if (!copy.shapes.TryGetValue(id, out copy.shape)) copy.shapes[id] = copy.shape = Build(copy, sprite);
+                copy.sprite = sprite;
+                copy.filter.sharedMesh = copy.shape.mesh;
+                repaint = true;
+                Texture texture = sprite.texture;
+                if (!ReferenceEquals(texture, copy.texture))
+                {
+                    copy.texture = texture;
+                    if (block == null) block = new MaterialPropertyBlock();
+                    block.SetTexture("_MainTex", texture);
+                    copy.renderer.SetPropertyBlock(block);
+                }
+            }
+            if (repaint)
+            {
+                copy.color = color;
+                Color[] colors = copy.shape.colors;
+                for (int i = 0; i < colors.Length; i++) colors[i] = color;
+                copy.shape.mesh.colors = colors;
+            }
+            Material material = source.sharedMaterial;
+            if (!ReferenceEquals(material, copy.material))
+            {
+                copy.material = material;
+                copy.renderer.sharedMaterial = material;
+            }
+            if (copy.go.layer != copy.from.gameObject.layer) copy.go.layer = copy.from.gameObject.layer;
+            if (copy.renderer.sortingLayerID != source.sortingLayerID) copy.renderer.sortingLayerID = source.sortingLayerID;
+            if (copy.renderer.sortingOrder != source.sortingOrder) copy.renderer.sortingOrder = source.sortingOrder;
+        }
+
+        private static Shape Build(Copy copy, Sprite sprite)
+        {
+            Vector2[] points = sprite.vertices, uvs = sprite.uv;
+            ushort[] corners = sprite.triangles;
+            List<Vector3> vertices = new List<Vector3>(points.Length);
+            List<Vector2> uv = new List<Vector2>(points.Length);
+            List<int> triangles = new List<int>(corners.Length);
+            if (copy.side == 0)
+            {
+                for (int i = 0; i < points.Length; i++)
+                {
+                    vertices.Add(new Vector3(points[i].x, points[i].y, 0f));
+                    uv.Add(uvs[i]);
+                }
+                for (int i = 0; i < corners.Length; i++) triangles.Add(corners[i]);
+            }
+            else
+            {
+                float end = copy.line;
+                for (int i = 0; i < points.Length; i++)
+                    if ((points[i].x - end) * copy.side > 0f) end = points[i].x;
+                // A reflection keeps what is inside the line, a stretched shade what is outside.
+                int keep = copy.stretch ? copy.side : -copy.side;
+                for (int i = 0; i < corners.Length; i += 3)
+                {
+                    int start = vertices.Count;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int a = corners[i + k], b = corners[i + (k + 1) % 3];
+                        float insideA = (points[a].x - copy.line) * keep, insideB = (points[b].x - copy.line) * keep;
+                        if (insideA >= 0f) Put(copy, end, points[a], uvs[a], vertices, uv);
+                        if (insideA < 0f == insideB < 0f) continue;
+                        float t = insideA / (insideA - insideB);
+                        Put(copy, end, Between(points[a], points[b], t), Between(uvs[a], uvs[b], t), vertices, uv);
+                    }
+                    for (int k = start + 2; k < vertices.Count; k++)
+                    {
+                        // A reflection also turns the triangles around.
+                        triangles.Add(start);
+                        triangles.Add(copy.stretch ? k - 1 : k);
+                        triangles.Add(copy.stretch ? k : k - 1);
+                    }
+                }
+            }
+            Shape shape = new Shape();
+            shape.mesh = new Mesh();
+            shape.mesh.vertices = vertices.ToArray();
+            shape.mesh.uv = uv.ToArray();
+            shape.mesh.triangles = triangles.ToArray();
+            shape.mesh.RecalculateBounds();
+            shape.colors = new Color[vertices.Count];
+            return shape;
+        }
+
+        private static Vector2 Between(Vector2 a, Vector2 b, float t)
+        {
+            return new Vector2(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+        }
+
+        private static void Put(Copy copy, float end, Vector2 point, Vector2 texture, List<Vector3> vertices, List<Vector2> uv)
+        {
+            float x = copy.stretch ? end + (point.x - copy.line) * StretchBy : 2f * copy.line - point.x;
+            vertices.Add(new Vector3(x, point.y, 0f));
+            uv.Add(texture);
+        }
+    }
+}

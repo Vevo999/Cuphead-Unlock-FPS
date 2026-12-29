@@ -201,6 +201,9 @@ namespace CupheadUnlockFPS
                 applied.Add(e);
             }
             entries.RemoveRange(live, entries.Count - live);
+#if ULTRAWIDE
+            Wide.SyncLayers();
+#endif
         }
 
         private static void Track(Entry e, float now)

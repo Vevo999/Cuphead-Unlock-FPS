@@ -32,6 +32,18 @@ public class CupheadMapCamera : AbstractCupheadGameCamera
 
 public class SceneLoaderCamera : AbstractCupheadCamera { }
 
+public class ScrollingSprite : MonoBehaviour
+{
+    public enum Axis { X, Y }
+    public Axis axis;
+}
+
+public class ScrollingAnimatedSprite : MonoBehaviour
+{
+    public enum Axis { X, Y }
+    public Axis axis;
+}
+
 namespace UnityStandardAssets.ImageEffects
 {
     public class BlurOptimized : MonoBehaviour

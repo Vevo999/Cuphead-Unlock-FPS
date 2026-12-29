@@ -17,6 +17,8 @@ namespace UnityEngine
 {
     public class Object
     {
+        public string name { get { throw null; } set { } }
+        public static void Destroy(Object obj) { throw null; }
         public int GetInstanceID() { throw null; }
         public static void DontDestroyOnLoad(Object target) { throw null; }
         public static bool operator ==(Object x, Object y) { throw null; }
@@ -44,15 +46,49 @@ namespace UnityEngine
         public Bounds bounds { get { throw null; } }
         public int sortingLayerID { get { throw null; } set { } }
         public int sortingOrder { get { throw null; } set { } }
+        public Material sharedMaterial { get { throw null; } set { } }
+        public void SetPropertyBlock(MaterialPropertyBlock properties) { throw null; }
+    }
+
+    public class MeshRenderer : Renderer { }
+
+    public sealed class MeshFilter : Component
+    {
+        public Mesh sharedMesh { get { throw null; } set { } }
+    }
+
+    public sealed class Mesh : Object
+    {
+        public Mesh() { }
+        public Vector3[] vertices { get { throw null; } set { } }
+        public Vector2[] uv { get { throw null; } set { } }
+        public Color[] colors { get { throw null; } set { } }
+        public int[] triangles { get { throw null; } set { } }
+        public void RecalculateBounds() { throw null; }
+    }
+
+    public class Material : Object { }
+
+    public sealed class MaterialPropertyBlock
+    {
+        public MaterialPropertyBlock() { }
+        public void SetTexture(string name, Texture value) { throw null; }
     }
 
     public sealed class SpriteRenderer : Renderer
     {
         public Sprite sprite { get { throw null; } set { } }
+        public Color color { get { throw null; } set { } }
+        public bool flipX { get { throw null; } set { } }
+        public bool flipY { get { throw null; } set { } }
     }
 
     public sealed class Sprite : Object
     {
+        public Vector2[] vertices { get { throw null; } }
+        public Vector2[] uv { get { throw null; } }
+        public ushort[] triangles { get { throw null; } }
+        public Texture2D texture { get { throw null; } }
         public static Sprite Create(Texture2D texture, Rect rect, Vector2 pivot, float pixelsPerUnit) { throw null; }
     }
 
@@ -112,6 +148,11 @@ namespace UnityEngine
         public Quaternion localRotation { get { throw null; } set { } }
         public Transform parent { get { throw null; } set { } }
         public bool hasChanged { get { throw null; } set { } }
+        public Quaternion rotation { get { throw null; } set { } }
+        public Vector3 lossyScale { get { throw null; } }
+        public int childCount { get { throw null; } }
+        public Transform GetChild(int index) { throw null; }
+        public Vector3 TransformVector(Vector3 vector) { throw null; }
         public Transform Find(string name) { throw null; }
         public void SetParent(Transform parent, bool worldPositionStays) { throw null; }
     }

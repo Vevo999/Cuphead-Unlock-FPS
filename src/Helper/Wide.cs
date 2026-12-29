@@ -4,7 +4,8 @@ using UnityEngine;
 namespace CupheadUnlockFPS
 {
     /// Ultrawide: shows more scenery at the sides, with the original proportions and the original height.
-    /// The picture grows as far as the art of the current scene goes; in stages, SideScenery fills what is left.
+    /// The picture grows as far as the art of the current scene goes. In stages, Layers continues each drawing past its end;
+    /// the few stages that it does not cover are filled by SideScenery.
     /// Title, menus, shops, cutscenes and the scenes in "framed" keep the game's 16:9 picture.
     public static partial class Wide
     {
@@ -38,18 +39,9 @@ namespace CupheadUnlockFPS
             { "scene_level_platforming_3_1F", new Limits { half = 1052f, left = -975f } },
             { "scene_level_platforming_3_2F", new Limits { half = 990f } },
 
-            // Bosses and single-screen stages
-            { "scene_level_frogs", Art(-810f, 795f) },
-            { "scene_level_dragon", Art(-790f, 790f) },
-            { "scene_level_flying_bird", Art(-1090f, 1090f) },
-            { "scene_level_flying_blimp", Art(-845f, 845f) },
-            { "scene_level_slime", Art(-690f, 710f) },
-            { "scene_level_robot", Art(-712f, 712f) },
-            { "scene_level_clown", Art(-725f, 690f) },
-            { "scene_level_dice_palace_booze", Art(-705f, 685f) },
-            { "scene_level_dice_palace_flying_horse", Art(-790f, 790f) },
-            { "scene_level_dice_palace_flying_memory", Art(-755f, 730f) },
-            { "scene_level_mausoleum", Art(-834f, 844f) },
+            // Stages
+            // The wall behind the castle of the baroness is cut on the right, so the picture opens more to the left.
+            { "scene_level_baroness", Art(-1250f, 750f) },
             { "scene_level_chalice_tutorial", Art(-894f, 1015f) },
             { "scene_level_chess_castle", Art(-919f, 924f) },
         };
@@ -62,23 +54,14 @@ namespace CupheadUnlockFPS
             "scene_level_house_elder_kettle", "scene_level_dice_gate", "scene_level_kitchen", "scene_level_shmup_tutorial"
         };
 
-        // Stages where a reflection repeats faces or large objects, or whose scenery could not be checked.
-        // Their sides fade into black instead: how far, in units of the original 1280 wide picture, on each side.
+        // Stages whose scenery could not be checked in full.
+        // Their sides fade into black: how far, in units of the original 1280 wide picture, on each side.
         private static readonly Dictionary<string, Fade> faded = new Dictionary<string, Fade>
         {
-            // The castle has real art past the original picture on the right, so that side fades later.
-            { "scene_level_baroness", new Fade(55f, 115f) },
-            { "scene_level_train", new Fade(70f, 70f) },
-            { "scene_level_dice_palace_chips", new Fade(70f, 70f) },
-            { "scene_level_dice_palace_cigar", new Fade(70f, 70f) },
-            { "scene_level_dice_palace_rabbit", new Fade(70f, 70f) },
-            { "scene_level_dice_palace_eight_ball", new Fade(70f, 70f) },
             { "scene_level_flying_genie", new Fade(70f, 70f) },
             { "scene_level_airplane", new Fade(70f, 70f) },
             { "scene_level_old_man", new Fade(70f, 70f) },
-            { "scene_level_snow_cult", new Fade(70f, 70f) },
             { "scene_level_graveyard", new Fade(70f, 70f) },
-            { "scene_level_chess_queen", new Fade(70f, 70f) },
         };
 
         private class Fade
@@ -152,6 +135,7 @@ namespace CupheadUnlockFPS
             filled = false;
             keepEdges = false;
             ResetSides();
+            ResetLayers();
             if (camera == null) return;
             string scene = camera.gameObject.scene.name;
             scenes.TryGetValue(scene, out limits);
@@ -159,6 +143,11 @@ namespace CupheadUnlockFPS
             filled = camera is CupheadLevelCamera && !framed.Contains(scene);
             keepEdges = originalEdges.Contains(scene);
             stage = filled && !scene.Contains("platforming");
+            if (layered.TryGetValue(scene, out layers))
+            {
+                filled = false;
+                if (limits == null) limits = new Limits();
+            }
             if (filled && limits == null) limits = noExtraArt;
         }
 
@@ -217,9 +206,10 @@ namespace CupheadUnlockFPS
                 scale.y = cover;
                 iris.localScale = scale;
             }
-            else if (filled && ReferenceEquals(camera, current))
+            else if (ReferenceEquals(camera, current))
             {
-                UpdateSides(current);
+                if (layers != null) UpdateLayers(current);
+                else if (filled) UpdateSides(current);
             }
         }
 
