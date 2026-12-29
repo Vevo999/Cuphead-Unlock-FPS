@@ -43,7 +43,68 @@ static class Patcher{
   foreach(var d in y.Methods.Where(x=>s=="*"||x.Name==s).Concat(y.NestedTypes.Where(x=>s=="*"||x.Name.StartsWith("<"+s+">")).SelectMany(x=>x.Methods)).Where(x=>x.HasBody)){var p=d.Body.GetILProcessor();
    foreach(var i in d.Body.Instructions.Where(f).ToList()){p.InsertAfter(i,p.Create(OpCodes.Call,W(to)));c++;}}
   if(c!=expect)throw new Exception($"{t}.{s} {to}: {c} found, expected {expect}");Log($"reach {t}.{s} x{c}");}
+ // The same for some of the places only (counted from 0), out of the expected number of them.
+ static void PassAt(string t,string s,int expect,Func<Instruction,bool> f,string to,params int[] at){int c=0;Pass(t,s,at.Length,expect,i=>f(i)&&at.Contains(c++),()=>c,to);}
+ static void Pass(string t,string s,int take,int all,Func<Instruction,bool> f,Func<int> seen,string to){Pass(t,s,take,f,to);if(seen()!=all)throw new Exception($"{t}.{s} {to}: {seen()} places, expected {all}");}
+ // The same with one more number from the object: a field, or a field of a field.
+ static void PassWith(string t,string s,int expect,Func<Instruction,bool> f,string to,params string[] path){int c=0;var y=T(t);var d=y.NestedTypes.Any(x=>x.Name.StartsWith("<"+s+">"))?Co(t,s):M(t,s);var p=d.Body.GetILProcessor();
+  foreach(var i in d.Body.Instructions.Where(f).ToList()){var at=i;void Add(Instruction x){p.InsertAfter(at,x);at=x;}
+   Add(p.Create(OpCodes.Ldarg,d.Body.ThisParameter));TypeDefinition o=d.DeclaringType;var names=path.ToList();
+   if(o!=y&&!names[0].StartsWith("<"))names.Insert(0,"$this");
+   foreach(var n in names){var g=Up(o).SelectMany(x=>x.Fields).First(x=>x.Name==n||n[0]=='<'&&x.Name.StartsWith(n)||n=="$this"&&x.Name.EndsWith("$this"));Add(p.Create(OpCodes.Ldfld,m.ImportReference(g)));o=g.FieldType.Resolve();}
+   Add(p.Create(OpCodes.Call,W(to)));c++;}
+  if(c!=expect)throw new Exception($"{t}.{s} {to}: {c} found, expected {expect}");Log($"reach {t}.{s} x{c}");}
+ static IEnumerable<TypeDefinition> Up(TypeDefinition t){for(;t!=null&&t.Module==m;t=t.BaseType?.Resolve())yield return t;}
+ static bool Gets(Instruction i,string field)=>i.OpCode==OpCodes.Ldfld&&((FieldReference)i.Operand).Name==field;
+ static bool KI(Instruction i,int v)=>i.OpCode==OpCodes.Ldc_I4&&(int)i.Operand==v;
  static bool Edge(Instruction i,string side)=>i.Operand is MethodReference r&&r.Name=="get_"+side&&r.DeclaringType.Name=="Level";
+#endif
+#if ULTRAWIDE
+ // Attacks that appear, turn round or disappear at the edge of the 16:9 picture do it at the edge of the wide one (see Edges.cs).
+ static void Edges(){
+  foreach(var (t,s,x,c) in new[]{("AirplaneLevelBoomerang","move_cr",1025f,1),("AirplaneLevelBoomerang","move_cr",-1025f,1),("ChessPawnLevelPawn","*",850f,1),("ChessRookLevelHazard","move_cr",-740f,1),
+   ("ClownLevelClown","SpawnDuck",640f,1),("ClownLevelDucks","move_cr",-840f,1),("ClownLevelCoaster","move_coaster_front_cr",-640f,2),("ClownLevelCoaster","move_coaster_back_cr",640f,1),
+   ("ClownLevelHorseshoe","wave_cr",690f,1),("ClownLevelHorseshoe","wave_cr",-690f,1),("ClownLevelHorseshoe","move_to_drop_point_cr",740f,2),("ClownLevelHorseshoe","move_to_drop_point_cr",-740f,2),
+   ("DicePalaceDominoLevelBoomerang","fly_right_cr",840f,1),("DicePalaceFlyingHorseLevelMiniHorse","move_cr",740f,1),
+   ("DragonLevelCloudPlatform","Awake",640f,1),("DragonLevelCloudPlatform","Awake",-640f,1),("DragonLevelMeteor","moveX_cr",-840f,1),("DragonLevelDragon","leave_cr",500f,1),("DragonLevelDragon","leave_cr",-1300f,1),
+   ("FlyingBlimpLevelBlimpLady","SummonEnemy",740f,1),("FlyingBlimpLevelMoonLady","SpawnStar",640f,1),("FlyingCowboyLevelCowboy","spawnBackshotEnemy_cr",740f,1),("FlyingCowboyLevelCowboy","SpawnUFOs",740f,1),("FlyingCowboyLevelMeat","*",690f,2),
+   ("FlyingGenieLevelGenie","handle_puff_cr",-740f,1),("FlyingGenieLevelGenie","handle_puff_cr",-540f,1),("FlyingGenieLevelGenie","delete_obelisks_cr",-740f,1),("FlyingGenieLevelGenie","coffin_cr",1140f,1),("FlyingGenieLevelGenieTransform","*",640f,1),
+   ("FrogsLevelShortClapBullet","go_cr",640f,1),("OldManLevelOldMan","*",840f,1),("RobotLevelRobotChest","twistyArmsExit_cr",-1248f,1),
+   ("RumRunnersLevelBarrel","*",960f,2),("RumRunnersLevelGrub","*",960f,1),("RumRunnersLevelGrub","*",-960f,1),("RumRunnersLevelCopBall","checkToDie_cr",1140f,1),("RumRunnersLevelCopBall","checkToDie_cr",-1140f,1),
+   ("SallyStagePlayLevelCherubProjectile","*",-740f,1),("SallyStagePlayLevelCherubProjectile","*",740f,1),("SallyStagePlayLevelSally","*",840f,4),("SallyStagePlayLevelSally","*",-840f,4),("SallyStagePlayLevelWave","move_cr",640f,1),
+   ("SallyStagePlayLevelUmbrellaProjectile","check_bounds_cr",630f,1),("SallyStagePlayLevelUmbrellaProjectile","check_bounds_cr",-630f,1),
+   ("SnowCultLevelBurstEffect","SpawnEffect",740f,1),("SnowCultLevelBurstEffect","SpawnEffect",-740f,1),("TrainLevelBlindSpecterEyeProjectile","x_cr",-740f,1)})Pass(t,s,c,i=>K(i,x),"OutsideEdge");
+  foreach(var (t,s,x,c) in new[]{("BeeLevel","grunts_cr",840,1),("TrainLevel","pumpkins_cr",840,1),("PirateLevelShark","fin_cr",640,1),("PirateLevelShark","fin_cr",-740,1),("SnowCultLevelJackFrost","*",640,1),("SnowCultLevelJackFrost","*",-640,1)})Pass(t,s,c,i=>KI(i,x),"OutsideWhole");
+  foreach(var (t,s,l,r) in new[]{("BeeLevelQueenFollower","check_pos_cr",1,1),("ChessQueenLevelLightning","move_cr",1,1),("DevilLevelPitchforkBouncingProjectile","FixedUpdate",1,1),("DevilLevelPitchforkWheelProjectile","main_cr",1,1),
+   ("DicePalaceDominoLevelBouncyBall","checkCollisions_cr",1,1),("DicePalaceFlyingHorseLevelHorse","*",0,1),("DragonLevelFireMarcher","move_cr",0,1),("FlowerLevelBoomerang","OnBoomerangStart",1,1),("FlowerLevelSeedBullet","*",1,0),
+   ("FlyingBirdLevelSmallBird","leave_cr",1,1),("OldManLevelSpitProjectile","move_cr",2,0),("RobotLevelHelihead","check_sound_cr",0,1),("RobotLevelHelihead","horizontalMovement_cr",0,1),("RobotLevelHelihead","blockade_cr",0,2),
+   ("RumRunnersLevelSpider","*",1,2),("SallyStagePlayLevelHeart","wave_cr",1,1),("SaltbakerLevelLime","move_cr",2,2),("SaltbakerLevelDough","jump_cr",1,1),("SaltbakerLevelSugarcube","move_cr",1,1),("SaltbakerLevelSaltbaker","sugarcubes_cr",1,1),
+   ("SnowCultLevelPeashot","Move",1,1),("SnowCultLevelQuadShot","*",3,3),("SnowCultLevelSplitShotBullet","FixedUpdate",1,1)}){if(l>0)Pass(t,s,l,i=>Edge(i,"Left"),"OutsideLeft");if(r>0)Pass(t,s,r,i=>Edge(i,"Right"),"OutsideRight");}
+  Pass("GraveyardLevelSplitDevilBeam","Create",1,i=>Edge(i,"Width"),"OutsideRight");
+  foreach(var (t,s,x) in new[]{("FlyingBirdLevel","enemies_cr","enemyRoot"),("FlyingBlimpLevelMoonLady","SpawnUFO","ufoStartPoint"),("FlyingCowboyLevelCowboy","introBird_cr","birdStartPosition"),("FlyingCowboyLevelCowboy","spawnBirdEnemies_cr","birdStartPosition")})
+   Pass(t,s,s=="spawnBirdEnemies_cr"?2:1,i=>Calls(i,"get_position")&&Gets(i.Previous,x),"OutsidePoint");
+  Pass("DevilLevelDemon","demonMovement_cr",1,i=>Calls(i,"get_FrontSpawn"),"OutsidePoint");
+  PassAt("FlyingCowboyLevelCowboy","SetupDebrisSpawnPoints",7,i=>Calls(i,"get_position")&&Gets(i.Previous,"vacuumSpawnBottom"),"OutsidePoint",1);
+  Pass("RumRunnersLevelSpider","*",1,i=>Gets(i,"nextCopPosition"),"OutsidePoint");
+  // the ones that wait out of sight before they come back
+  PassWith("FlowerLevelBoomerang","boomerangStart_cr",1,i=>Gets(i,"offScreenDelay"),"Sooner","Speed");
+  PassWith("DevilLevelDemon","demonMovement_cr",1,i=>Gets(i,"frontWaitTime"),"Sooner","speed");
+  PassWith("ClownLevelHorseshoe","move_to_drop_point_cr",1,i=>Gets(i,"DropBulletDelay"),"Sooner","velocityX");
+  PassWith("TrainLevelBlindSpecterEyeProjectile","x_cr",2,i=>Gets(i,"x")&&i.Previous.Operand is FieldReference{Name:"time"},"Longer","<start>");
+  Pass("SnowCultLevelSplitShotBullet","SpawnProjectiles",2,i=>Gets(i,"spreadAngle"),"Narrower");
+  // the clouds and the swings to stand on
+  Pass("DragonLevelPlatformManager","spawn_platforms",2,i=>K(i,640f)||K(i,-640f),"OutsideClouds");
+  PassAt("ClownLevelClownSwing","swing_cr",2,i=>i.OpCode==OpCodes.Add&&Gets(i.Previous,"swingSpacing"),"SwingFront",0);PassAt("ClownLevelClownSwing","swing_cr",2,i=>i.OpCode==OpCodes.Add&&Gets(i.Previous,"swingSpacing"),"SwingBack",1);
+  Pass("ClownLevelClownSwing","swing_cr",1,i=>KI(i,6),"Swings");Pass("ClownLevelClownSwing","swing_cr",2,i=>K(i,640f)||K(i,-640f),"SwingEdge");
+  Pass("ClownLevelSwings","move_swing_x_cr",2,i=>K(i,5f),"SwingsBetween");PassAt("ClownLevelSwings","move_swing_x_cr",3,i=>K(i,640f),"SwingEdge",1);PassAt("ClownLevelSwings","move_swing_x_cr",2,i=>K(i,-640f),"SwingEdge",1);
+  // Saltbaker's cubes and dough come in on paths that the players have to read
+  {var b=M("SaltbakerLevelSugarcube","Init").Body;var p=b.GetILProcessor();var c=b.Instructions.Single(i=>i.OpCode==OpCodes.Stfld&&((FieldReference)i.Operand).Name=="phase");var v=b.Method.Parameters.Single(x=>x.Name=="properties");
+   p.InsertBefore(c,p.Create(OpCodes.Ldarg,v));p.InsertBefore(c,p.Create(OpCodes.Ldfld,v.ParameterType.Resolve().Fields.Single(x=>x.Name=="sineWavelength")));p.InsertBefore(c,p.Create(OpCodes.Call,W("WaveStart")));}
+  {var b=M("SaltbakerLevelDough","Init").Body;var p=b.GetILProcessor();var f=b.Instructions[0];var a=b.Method.Parameters;foreach(var x in new[]{"startPos","speedX","speedY","gravity"})p.InsertBefore(f,p.Create(OpCodes.Ldarg,a.Single(z=>z.Name==x)));
+   p.InsertBefore(f,p.Create(OpCodes.Call,W("JumpStart")));p.InsertBefore(f,p.Create(OpCodes.Starg,a.Single(z=>z.Name=="startPos")));}
+  // shots fly on past the invisible walls
+  {var b=M("AbstractProjectile","OnCollisionWalls").Body;var p=b.GetILProcessor();var c=b.Instructions.Single(i=>Gets(i,"Walls"));p.InsertAfter(c,p.Create(OpCodes.Call,W("DiesAtWall")));p.InsertAfter(c,p.Create(OpCodes.Ldarg,b.ThisParameter));}
+ }
 #endif
  static IEnumerable<MethodDefinition> Bodies()=>m.GetTypes().Where(x=>!x.FullName.StartsWith("CupheadUnlockFPS.")).SelectMany(x=>x.Methods).Where(x=>x.HasBody);
  public static bool IsPatched(string file){using(var x=ModuleDefinition.ReadModule(file))return x.GetType("CupheadUnlockFPS.FpsUnlock")!=null;}
@@ -102,6 +163,7 @@ ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move
   foreach(var (t,s,side,c) in new[]{("RobotLevelHelihead","check_sound_cr","Left",1),("RobotLevelHelihead","horizontalMovement_cr","Left",1),("RobotLevelOrb","*","Left",1),("FlyingMermaidLevelTurtle","move_cr","Left",1),
    ("FlyingGenieLevelBouncer","OnCollisionWalls","Left",1),("DicePalaceChipsLevelChips","LevelInit","Left",1),("DicePalaceChipsLevelChips","LevelInit","Right",1)})Pass(t,s,c,i=>Edge(i,side),"Reach"+side);
   Pass("FlyingMermaidLevelMermaid","summon_pufferfish_cr",1,i=>Edge(i,"Left"),"ReachSome");
+  Edges();
   {var b=M("PlayerScreenEffectController","UpdateToCamera").Body;var p=b.GetILProcessor();var c=b.Instructions.Single(i=>K(i,360f));p.InsertAfter(c.Next,p.Create(OpCodes.Mul));p.InsertAfter(c.Next,p.Create(OpCodes.Call,W("Cover")));}
 #endif
   foreach(var x in Bodies())x.Body.OptimizeMacros();

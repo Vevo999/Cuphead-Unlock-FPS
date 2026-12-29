@@ -16,6 +16,8 @@ namespace CupheadUnlockFPS
             public bool stretch;
             /// Where the drawing goes on with another part of itself. The mirror line is used only without it.
             public Join leftJoin, rightJoin;
+            /// One more part of the same drawing, behind this one. Set while a stage loads.
+            public Layer behind;
         }
 
         /// Another part of the drawing, moved but not mirrored, that carries on from its end.
@@ -29,13 +31,13 @@ namespace CupheadUnlockFPS
             /// How much darker the moved part starts, in red, green and blue for each row. Null when it already matches.
             public readonly float[] shade;
 
-            public Join(float move, float top, float line, float fade, string seam, string shade)
+            public Join(float move, float top, float line, float fade, string seam, string shade, float unit = 3f)
             {
                 this.move = move;
                 this.top = top;
                 this.fade = fade;
                 this.seam = new float[seam.Length];
-                for (int i = 0; i < seam.Length; i++) this.seam[i] = line + Digit(seam[i]) * 3f;
+                for (int i = 0; i < seam.Length; i++) this.seam[i] = line + Digit(seam[i]) * unit;
                 if (shade.Length == 0) return;
                 this.shade = new float[shade.Length];
                 for (int i = 0; i < shade.Length; i++) this.shade[i] = 0.3f + Digit(shade[i]) / 90f;
@@ -107,12 +109,18 @@ namespace CupheadUnlockFPS
                     new Join(950f, 254.5f, -686f, 13f, "000000000000000000001011111111100", "_____________________________________________oprjlokmolopopqrssuwtwwswxrtvpotomspkrtmsxou_qv_uw_xy_"),
                     new Join(486f, 254.5f, 690f, 3f, "000000000000000000000000000000000", "________________________________________________---wwwttqtrospmqmjojgkfefcacaZbbXeeYiianodpqfrtltvq")),
                 Move("Level/Background/flower_bg_main", -694f, 704f,
-                    null,
+                    new Join(586f, 404.5f, -697f, 11f, "0000000000000000000111111111111111100111111111011111", "__________________________________________________________________________________________jmuYdjWadWYZWYYYYXbZYebbgeeiffkhhmiiokjpmlronspotqotqnsolrojrnjrnj"),
                     new Join(254f, 404.5f, 710f, 14f, "1111111111111111111111111111111111111100011111100000", "pnozwx_______-_rp_ddqTTgNNZNMYZYj-z______________________________________________________________________z__y__y__x__y__w__o__cv_PdqFPdBJVBGREKTKPXRWdafljnt")),
                 Mirror("Level/Foreground/flower_bg_fg-bush", None, 205.5f),
                 Move("Level/Foreground/flower_bg_fg", -711f, 732f,
                     new Join(376f, 148f, -718f, 24f, "00000000001222222222", "__________________xz_eq_Wn_Om_Ln_Mu_Q__Y__n__x______________"),
+                    new Join(1024f, 148f, 728f, 3f, "00000000000000000000", "")),
+                Move("Level/Background/flower_bg_main", 1f, None,
+                    new Join(1368f, 404f, -1002f, 8f, "vvvvvvvvvvuuuuuuuuuuuuuuuuuuuuqlkjjheaUOI6000000000", "", 6f),
                     null),
+                Move("Level/Foreground/flower_bg_fg-bush", None, 1f,
+                    null,
+                    new Join(270f, 402f, 202f, 30f, "000000000000000000000000000000000000000000000000000", "")),
             } },
             { "scene_level_train", new[]
             {

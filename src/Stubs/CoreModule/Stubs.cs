@@ -33,6 +33,7 @@ namespace UnityEngine
         public Transform transform { get { throw null; } }
         public GameObject gameObject { get { throw null; } }
         public T GetComponent<T>() { throw null; }
+        public bool CompareTag(string tag) { throw null; }
         public void GetComponents<T>(List<T> results) { throw null; }
     }
 

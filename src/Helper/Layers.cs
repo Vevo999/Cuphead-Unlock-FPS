@@ -39,6 +39,8 @@ namespace CupheadUnlockFPS
             public bool strip;
             /// Another part of the drawing instead of a reflection (Joins.cs).
             public Join join;
+            /// In front of another copy of the same drawing.
+            public bool ahead;
             // A tile: how far from its source, along the scrolling root.
             public Transform root;
             public float shift;
@@ -93,7 +95,11 @@ namespace CupheadUnlockFPS
         private static void FindLayers(AbstractCupheadGameCamera camera)
         {
             Dictionary<string, Layer> wanted = new Dictionary<string, Layer>();
-            for (int i = 0; i < layers.Length; i++) wanted[layers[i].path] = layers[i];
+            for (int i = 0; i < layers.Length; i++)
+            {
+                wanted.TryGetValue(layers[i].path, out layers[i].behind);
+                wanted[layers[i].path] = layers[i];
+            }
             foreach (GameObject root in camera.gameObject.scene.GetRootGameObjects())
             {
                 root.GetComponentsInChildren(true, found);
@@ -179,8 +185,11 @@ namespace CupheadUnlockFPS
 
         private static void AddEnds(SpriteRenderer r, Layer layer)
         {
+            if (layer.behind != null) AddEnds(r, layer.behind);
+            int first = copies.Count;
             if (!float.IsNaN(layer.left)) AddEnd(r, layer.left, -1, layer.stretch, layer.leftJoin);
             if (!float.IsNaN(layer.right)) AddEnd(r, layer.right, 1, layer.stretch, layer.rightJoin);
+            for (int i = first; layer.behind != null && i < copies.Count; i++) copies[i].ahead = true;
         }
 
         private static void AddEnd(SpriteRenderer source, float line, int side, bool stretch, Join join)
@@ -289,7 +298,7 @@ namespace CupheadUnlockFPS
             }
             else
             {
-                position.z -= Nearer;
+                position.z -= copy.ahead ? 2f * Nearer : Nearer;
             }
             copy.to.position = position;
             copy.to.rotation = copy.from.rotation;

@@ -124,6 +124,7 @@ namespace CupheadUnlockFPS
             ResetBodies(scene);
             ResetWalls(scene);
             ResetBehind(scene);
+            ResetEdges();
             ResetBackdrop(scene);
             if (camera == null) return;
             scenes.TryGetValue(scene, out limits);
