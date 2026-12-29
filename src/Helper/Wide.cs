@@ -6,7 +6,7 @@ namespace CupheadUnlockFPS
     /// Ultrawide: shows more scenery at the sides, with the original proportions and the original height.
     /// The picture grows as far as the art of the current scene goes. In stages, Layers continues each drawing past its end;
     /// run and gun stages show the last of their own art and then its reflection (SideScenery).
-    /// Title, menus, shops, cutscenes and the scenes in "framed" keep the game's 16:9 picture, with a soft dark border (Border.cs).
+    /// Title, menus, shops and the scenes in "framed" keep the game's 16:9 picture, with a soft dark border (Border.cs).
     public static partial class Wide
     {
         private const float Original = 1.7777778f;
@@ -111,6 +111,7 @@ namespace CupheadUnlockFPS
         {
             AbstractCupheadGameCamera camera = CupheadLevelCamera.Current;
             if (camera == null) camera = CupheadMapCamera.Current;
+            if (camera == null) camera = CupheadCutsceneCamera.Current;
             if (ReferenceEquals(camera, current)) return;
             current = camera;
             walls = null;
@@ -126,6 +127,7 @@ namespace CupheadUnlockFPS
             ResetBehind(scene);
             ResetEdges();
             ResetBackdrop(scene);
+            ResetCutscene(scene);
             if (camera == null) return;
             scenes.TryGetValue(scene, out limits);
             // The title and the menus use the same kind of camera, but they are not stages.
@@ -138,6 +140,7 @@ namespace CupheadUnlockFPS
                 if (limits == null) limits = new Limits();
             }
             if (filled && limits == null) limits = noExtraArt;
+            if (cutscene) limits = new Limits { half = CutsceneHalf };
         }
 
         /// Called instead of setting the level camera's position. Near the end of the art the wider picture stops,
@@ -195,6 +198,12 @@ namespace CupheadUnlockFPS
                 if (scale.y == cover) return;
                 scale.y = cover;
                 iris.localScale = scale;
+            }
+            else if (ReferenceEquals(camera, current) && cutscene)
+            {
+                UpdateCutscene();
+                FindBodies(current);
+                if (layers != null) UpdateLayers(current);
             }
             else if (ReferenceEquals(camera, current))
             {

@@ -41,6 +41,9 @@ namespace CupheadUnlockFPS
             public Join join;
             /// In front of another copy of the same drawing.
             public bool ahead;
+            /// A strip of the filmed book, and the frame it is cut from when that is not the one of the source (Cutscenes.cs).
+            public Piece piece;
+            public Sprite still;
             // A tile: how far from its source, along the scrolling root.
             public Transform root;
             public float shift;
@@ -89,7 +92,7 @@ namespace CupheadUnlockFPS
             frames++;
             if (frames == 1) FindLayers(camera);
             // A little later, when everything has reached its first position.
-            if (frames == FirstScan) FindParked(camera);
+            if (frames == FirstScan && !cutscene) FindParked(camera);
         }
 
         private static void FindLayers(AbstractCupheadGameCamera camera)
@@ -262,9 +265,10 @@ namespace CupheadUnlockFPS
         /// Runs right before rendering, after the smoothing, so each copy moves together with its source.
         public static void SyncLayers()
         {
-            if (current == null || layers == null && sceneCuts == null) return;
+            if (current == null || layers == null && sceneCuts == null && !cutscene) return;
             bool wide = FullAspect() > Original + 0.001f;
             SyncBodies(wide);
+            if (cutscene) SyncCutscene(wide);
             if (wide)
             {
                 for (int i = scrollers.Count - 1; i >= 0; i--)
@@ -308,8 +312,13 @@ namespace CupheadUnlockFPS
             copy.to.localScale = scale;
 
             Color color = source.color;
+            if (copy.piece != null)
+            {
+                Color tint = copy.piece.tint;
+                color = new Color(color.r * tint.r, color.g * tint.g, color.b * tint.b, color.a);
+            }
             bool repaint = color.r != copy.color.r || color.g != copy.color.g || color.b != copy.color.b || color.a != copy.color.a;
-            Sprite sprite = source.sprite;
+            Sprite sprite = copy.still != null ? copy.still : source.sprite;
             if (copy.shape == null || !ReferenceEquals(sprite, copy.sprite))
             {
                 int id = sprite.GetInstanceID();
@@ -355,7 +364,11 @@ namespace CupheadUnlockFPS
             List<Vector2> uv = new List<Vector2>(points.Length);
             List<int> triangles = new List<int>(corners.Length);
             List<Color> shades = null;
-            if (copy.side == 0)
+            if (copy.piece != null)
+            {
+                PutPiece(copy.piece, points, uvs, corners, vertices, uv, triangles);
+            }
+            else if (copy.side == 0)
             {
                 for (int i = 0; i < points.Length; i++)
                 {

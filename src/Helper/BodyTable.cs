@@ -102,6 +102,86 @@ namespace CupheadUnlockFPS
                 new Cut("genie_ph3_idle_", 316f, 1),
                 new Cut("genie_ph3_intro_", 316f, 1),
             } },
+            { "scene_cutscene_kingdice", new[]
+            {
+                new Cut("king_dice_cinema_A_words_C", -726f, -1),
+                new Cut("king_dice_cinema_A_words_C", 724f, 1),
+                new Cut("king_dice_cinema_bottom_bar", -726f, -1),
+                new Cut("king_dice_cinema_bottom_bar", 724f, 1),
+                new Cut("king_dice_cinema_top_bar", -726f, -1),
+                new Cut("king_dice_cinema_top_bar", 724f, 1),
+                new Cut("king_dice_cinema_B_words_A", -726f, -1),
+                new Cut("king_dice_cinema_B_words_A", 724f, 1),
+                new Cut("king_dice_cinema_B_words_B", -726f, -1),
+                new Cut("king_dice_cinema_B_words_B", 724f, 1),
+                new Cut("king_dice_cinema_A_words_A", -726f, -1),
+                new Cut("king_dice_cinema_A_words_A", 724f, 1),
+                new Cut("king_dice_cinema_A_words_B", -726f, -1),
+                new Cut("king_dice_cinema_A_words_B", 724f, 1),
+            } },
+            { "scene_cutscene_intro", new[]
+            {
+                new Cut("img_sprite_white", -63.9f, -1),
+                new Cut("img_sprite_white", 63.9f, 1),
+            } },
+            { "scene_cutscene_devil", new[]
+            {
+                new Cut("devil_cinema_bottom_bar", -720f, -1),
+                new Cut("devil_cinema_bottom_bar", 718f, 1),
+                new Cut("cutscene_ending_bad_bg_black_bars(LORES)", -726f, -1),
+                new Cut("cutscene_ending_bad_bg_black_bars(LORES)", 724f, 1),
+                new Cut("devil_cinema_fight_transition", -726f, -1),
+                new Cut("devil_cinema_fight_transition", 724f, 1),
+                new Cut("devil_cinema_words_A", -726f, -1),
+                new Cut("devil_cinema_words_A", 724f, 1),
+                new Cut("devil_cinema_bad_ending_transition", -726f, -1),
+                new Cut("devil_cinema_bad_ending_transition", 724f, 1),
+                new Cut("devil_cinema_top_bar", -708f, -1),
+                new Cut("devil_cinema_top_bar", 718f, 1),
+                new Cut("devil_cinema_words_B", -726f, -1),
+                new Cut("devil_cinema_words_B", 724f, 1),
+                new Cut("img_sprite_white", -63.9f, -1),
+                new Cut("img_sprite_white", 63.9f, 1),
+            } },
+            { "scene_cutscene_outro", new[]
+            {
+                new Cut("img_sprite_white", -63.9f, -1),
+                new Cut("img_sprite_white", 63.9f, 1),
+            } },
+            { "scene_cutscene_world2", new[]
+            {
+                new Cut("W1_Defeat_Shot_5_Words_B", -726f, -1),
+                new Cut("W1_Defeat_Shot_5_Words_B", 724f, 1),
+                new Cut("W1_Defeat_Shot_2_Words", -726f, -1),
+                new Cut("W1_Defeat_Shot_2_Words", 724f, 1),
+                new Cut("W1_Defeat_Shot_4_Words", -726f, -1),
+                new Cut("W1_Defeat_Shot_4_Words", 724f, 1),
+                new Cut("w1_defeated_top_bar", -726f, -1),
+                new Cut("w1_defeated_top_bar", 724f, 1),
+                new Cut("W1_Defeat_Shot_1_Words", -726f, -1),
+                new Cut("W1_Defeat_Shot_1_Words", 724f, 1),
+                new Cut("W1_Defeat_Shot_3_Words", -726f, -1),
+                new Cut("W1_Defeat_Shot_3_Words", 724f, 1),
+                new Cut("w1_defeated_bottom_bar", -726f, -1),
+                new Cut("w1_defeated_bottom_bar", 724f, 1),
+                new Cut("W1_Defeat_Shot_5_Words_A", -726f, -1),
+                new Cut("W1_Defeat_Shot_5_Words_A", 724f, 1),
+            } },
+            { "scene_cutscene_world3", new[]
+            {
+                new Cut("W2_Defeat_Shot_1_Words_A", -726f, -1),
+                new Cut("W2_Defeat_Shot_1_Words_A", 724f, 1),
+                new Cut("W2_Defeat_Shot_1_Words_B", -726f, -1),
+                new Cut("W2_Defeat_Shot_1_Words_B", 724f, 1),
+                new Cut("W2_Defeat_Bottom_Bar", -726f, -1),
+                new Cut("W2_Defeat_Bottom_Bar", 724f, 1),
+                new Cut("W2_Defeat_Top_Bar", -726f, -1),
+                new Cut("W2_Defeat_Top_Bar", 724f, 1),
+                new Cut("W2_Defeat_Shot_3_Words", -726f, -1),
+                new Cut("W2_Defeat_Shot_3_Words", 724f, 1),
+                new Cut("W2_Defeat_Shot_2_Words", -726f, -1),
+                new Cut("W2_Defeat_Shot_2_Words", 724f, 1),
+            } },
             { "scene_level_flying_cowboy", new[]
             {
                 Reflect("cowgirl_cac_attack_breaks_loose_shadow_", -726f, -1),
@@ -209,6 +289,21 @@ namespace CupheadUnlockFPS
                 new Cut("omm_ph2_transition_right_hand_", 313.5f, 1),
                 new Cut("omm_ph2_transition_right_hand_topper_", 313.5f, 1),
             } },
+            { "scene_cutscene_dlc_intro", new[]
+            {
+                new Cut("w1_defeated_top_bar", -726f, -1),
+                new Cut("w1_defeated_top_bar", 724f, 1),
+                new Cut("w1_defeated_bottom_bar", -726f, -1),
+                new Cut("w1_defeated_bottom_bar", 724f, 1),
+                Reflect("cutscene_intro_s4_mid_end", 1018f, 1),
+            } },
+            { "scene_cutscene_dlc_saltbaker_prebattle", new[]
+            {
+                new Cut("w1_defeated_top_bar", -726f, -1),
+                new Cut("w1_defeated_top_bar", 724f, 1),
+                new Cut("w1_defeated_bottom_bar", -726f, -1),
+                new Cut("w1_defeated_bottom_bar", 724f, 1),
+            } },
             { "scene_level_saltbaker", new[]
             {
                 new Cut("saltbaker_ph02_hit_reaction_a_", 800f, 1),
@@ -227,6 +322,15 @@ namespace CupheadUnlockFPS
                 Reflect("sb_ph3_4_ground_break_", -825.5f, -1),
                 Reflect("sb_ph3_4_ground_break_topper_", 825.5f, 1),
                 Reflect("sb_ph3_4_ground_break_topper_", -825.5f, -1),
+            } },
+            { "scene_cutscene_dlc_ending", new[]
+            {
+                new Cut("w1_defeated_top_bar", -726f, -1),
+                new Cut("w1_defeated_top_bar", 724f, 1),
+                new Cut("w1_defeated_bottom_bar", -726f, -1),
+                new Cut("w1_defeated_bottom_bar", 724f, 1),
+                Reflect("ending_shot_1_2_sky_", -650.5f, -1),
+                Reflect("ending_shot_1_2_sky_", 650.5f, 1),
             } },
         };
     }

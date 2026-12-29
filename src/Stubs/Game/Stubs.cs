@@ -27,6 +27,11 @@ public class CupheadLevelCamera : AbstractCupheadGameCamera
     public float Right { get { throw null; } }
 }
 
+public class CupheadCutsceneCamera : AbstractCupheadGameCamera
+{
+    public static CupheadCutsceneCamera Current { get { throw null; } }
+}
+
 public class CupheadMapCamera : AbstractCupheadGameCamera
 {
     public static CupheadMapCamera Current { get { throw null; } }

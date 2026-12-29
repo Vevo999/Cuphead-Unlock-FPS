@@ -4,7 +4,7 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup Condition="'$(Ultrawide)' != 'true'">
-    <Compile Remove="Wide.cs;Border.cs;SideScenery.cs;Layers.cs;LayerTable.cs;Walls.cs;Behind.cs;Joins.cs;Edges.cs;Bodies.cs;Backdrops.cs;BodyTable.cs" />
+    <Compile Remove="Wide.cs;Border.cs;SideScenery.cs;Layers.cs;LayerTable.cs;Walls.cs;Behind.cs;Joins.cs;Edges.cs;Cutscenes.cs;Bodies.cs;Backdrops.cs;BodyTable.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Stubs/CoreModule/UnityEngine.CoreModule.csproj" />
