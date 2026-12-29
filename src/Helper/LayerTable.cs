@@ -1069,6 +1069,7 @@ namespace CupheadUnlockFPS
                 Move("BG/Foreground", -893.4f, 880.4f,
                     new Join(594f, -38.8f, -877f, 48f, "00000000000000000000000000000000", ""),
                     new Join(562f, -38.8f, 814f, 48f, "00000000000000000000122100000000", "_____________________________________________kgcWTNTOJWNHbKEhJEnE9p94q44q44o44k44e44Y44S44O44M44")),
+                Mirror("BG/BackCellRight", None, 671f),
             } },
             { "scene_level_chess_bishop", new[]
             {
