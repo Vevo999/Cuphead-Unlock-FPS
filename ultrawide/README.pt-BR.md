@@ -6,7 +6,7 @@
 
 A edição ultrawide do Cuphead Unlock FPS. Ela preenche as laterais das telas 21:9 e 32:9 em todas as fases e cenas de história, sem esticar nem cortar o jogo, e inclui tudo o que a [versão só FPS](../README.pt-BR.md) faz.
 
-> **Estado (versão 1.10.0):** ainda não foi confirmada com o jogo rodando. A instalação foi testada com o arquivo real do jogo, e a imagem foi conferida em montagens feitas com o cenário do jogo, quase sempre em 3440x1440. Se algo ficar estranho, [abra uma issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) com o nome da fase e a sua resolução.
+> **Estado (versão 1.11.0):** ainda não foi confirmada com o jogo rodando. Uma versão anterior já foi vista funcionando em 21:9, na luta do Djimmi. A instalação foi testada com o arquivo real do jogo, e a imagem foi conferida em montagens feitas com o cenário do jogo, quase sempre em 3440x1440. Se algo ficar estranho, [abra uma issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) com o nome da fase e a sua resolução.
 
 ## Qual versão usar?
 
@@ -27,7 +27,7 @@ Cada desenho da fase, como o céu, as árvores ou o chão, é continuado separad
 
 1. **Cenário sobrando.** Muitos desenhos passam das bordas da imagem original. O mod mostra primeiro essa parte.
 2. **O mesmo desenho continua.** Onde a arte acaba, outra parte do mesmo desenho a continua, sem espelhar, com uma emenda suave e sinuosa. Fundos em movimento ganham mais pedaços verdadeiros e continuam correndo no sentido certo.
-3. **Espelho.** Onde não foi encontrada uma boa emenda, aquele desenho continua refletido. Os dois lados do encontro são iguais, então não aparece uma linha.
+3. **Espelho.** Onde não foi encontrada uma boa emenda, aquele desenho continua refletido. Os dois lados do encontro são iguais, então não aparece uma linha. Em fundos animados, como o deserto do Djimmi, o reflexo acompanha cada quadro e se mistura aos poucos com outra parte do desenho.
 
 O que emoldura a imagem, como as flores da frente ou uma mesa cortada pela borda, vai para a borda nova em vez de aparecer repetido.
 

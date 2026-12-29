@@ -6,7 +6,7 @@
 
 The ultrawide edition of Cuphead Unlock FPS. It fills the sides of 21:9 and 32:9 screens in every stage and story scene, without stretching or cropping the game, and includes everything the [FPS-only version](../README.md) does.
 
-> **Status (version 1.10.0):** not confirmed in the running game yet. The installation was tested with the real game file, and the picture was checked in simulated images made with the game's scenery, mostly at 3440x1440. If something looks wrong, [open an issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) with the stage name and your resolution.
+> **Status (version 1.11.0):** not confirmed in the running game yet. An earlier version was seen working at 21:9, in the fight with Djimmi the Great. The installation was tested with the real game file, and the picture was checked in simulated images made with the game's scenery, mostly at 3440x1440. If something looks wrong, [open an issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) with the stage name and your resolution.
 
 ## Which version should I use?
 
@@ -27,7 +27,7 @@ Each drawing of a stage, such as the sky, the trees or the floor, is continued o
 
 1. **Extra scenery.** Many drawings go past the edges of the original picture. The mod shows that part first.
 2. **The same drawing goes on.** Where the art ends, another part of the same drawing continues it, not mirrored, over a soft winding seam. Scrolling backgrounds get more real pieces and keep moving in the right direction.
-3. **Mirror image.** Where no good seam was found, that drawing continues reflected. Both sides of the join are the same, so there is no visible line.
+3. **Mirror image.** Where no good seam was found, that drawing continues reflected. Both sides of the join are the same, so there is no visible line. In animated backgrounds, such as Djimmi's desert, the reflection follows every frame and gradually blends into another part of the drawing.
 
 Things that frame the picture, such as the flowers in front or a table cut by the edge, move out to the new edge instead of being repeated.
 
