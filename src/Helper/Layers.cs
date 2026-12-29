@@ -33,6 +33,8 @@ namespace CupheadUnlockFPS
             public float line;
             public int side;
             public bool stretch;
+            /// Only a thin strip at the line, drawn out to the side (Bodies.cs).
+            public bool strip;
             // A tile: how far from its source, along the scrolling root.
             public Transform root;
             public float shift;
@@ -53,6 +55,9 @@ namespace CupheadUnlockFPS
 
         private static readonly List<Copy> copies = new List<Copy>();
         private static readonly List<Transform> scrollers = new List<Transform>();
+        /// Scenery that scrolls up or down: the tiles that the game adds end at the same lines.
+        private static readonly Dictionary<Transform, Layer> climbers = new Dictionary<Transform, Layer>();
+        private static readonly List<Transform> climbed = new List<Transform>();
         private static readonly List<SpriteRenderer> tiles = new List<SpriteRenderer>();
         private static MaterialPropertyBlock block;
         private static Layer[] layers;
@@ -62,6 +67,7 @@ namespace CupheadUnlockFPS
             for (int i = 0; i < copies.Count; i++) Drop(copies[i]);
             copies.Clear();
             scrollers.Clear();
+            climbers.Clear();
             layers = null;
         }
 
@@ -94,8 +100,8 @@ namespace CupheadUnlockFPS
                     if (Scrolls(r)) scrollers.Add(r.transform);
                     Layer layer;
                     if (!wanted.TryGetValue(PathOf(r.transform), out layer)) continue;
-                    if (!float.IsNaN(layer.left)) AddEnd(r, layer.left, -1, layer.stretch);
-                    if (!float.IsNaN(layer.right)) AddEnd(r, layer.right, 1, layer.stretch);
+                    AddEnds(r, layer);
+                    if (Climbs(r)) climbers[r.transform] = layer;
                 }
             }
             found.Clear();
@@ -145,6 +151,34 @@ namespace CupheadUnlockFPS
             return false;
         }
 
+        private static bool Climbs(SpriteRenderer r)
+        {
+            ScrollingSprite s = r.GetComponent<ScrollingSprite>();
+            return s != null && s.axis == ScrollingSprite.Axis.Y;
+        }
+
+        private static void AddClimbers()
+        {
+            foreach (KeyValuePair<Transform, Layer> c in climbers)
+            {
+                if (c.Key != null && c.Key.childCount == 0) continue;
+                climbed.Add(c.Key);
+                if (c.Key == null) continue;
+                c.Key.gameObject.GetComponentsInChildren(true, tiles);
+                for (int i = 0; i < tiles.Count; i++)
+                    if (tiles[i].transform != c.Key) AddEnds(tiles[i], c.Value);
+                tiles.Clear();
+            }
+            for (int i = 0; i < climbed.Count; i++) climbers.Remove(climbed[i]);
+            climbed.Clear();
+        }
+
+        private static void AddEnds(SpriteRenderer r, Layer layer)
+        {
+            if (!float.IsNaN(layer.left)) AddEnd(r, layer.left, -1, layer.stretch);
+            if (!float.IsNaN(layer.right)) AddEnd(r, layer.right, 1, layer.stretch);
+        }
+
         private static void AddEnd(SpriteRenderer source, float line, int side, bool stretch)
         {
             Copy copy = Add(source);
@@ -155,6 +189,13 @@ namespace CupheadUnlockFPS
 
         private static Copy Add(SpriteRenderer source)
         {
+            Copy copy = NewCopy(source);
+            copies.Add(copy);
+            return copy;
+        }
+
+        private static Copy NewCopy(SpriteRenderer source)
+        {
             Copy copy = new Copy();
             copy.source = source;
             copy.from = source.transform;
@@ -164,7 +205,6 @@ namespace CupheadUnlockFPS
             copy.filter = copy.go.AddComponent<MeshFilter>();
             copy.renderer = copy.go.AddComponent<MeshRenderer>();
             copy.renderer.enabled = false;
-            copies.Add(copy);
             return copy;
         }
 
@@ -208,12 +248,14 @@ namespace CupheadUnlockFPS
         /// Runs right before rendering, after the smoothing, so each copy moves together with its source.
         public static void SyncLayers()
         {
-            if (layers == null || current == null) return;
+            if (current == null || layers == null && sceneCuts == null) return;
             bool wide = FullAspect() > Original + 0.001f;
+            SyncBodies(wide);
             if (wide)
             {
                 for (int i = scrollers.Count - 1; i >= 0; i--)
                     if (scrollers[i] == null || AddTiles(scrollers[i])) scrollers.RemoveAt(i);
+                if (climbers.Count > 0) AddClimbers();
             }
             for (int i = copies.Count - 1; i >= 0; i--)
             {
@@ -303,6 +345,10 @@ namespace CupheadUnlockFPS
                     uv.Add(uvs[i]);
                 }
                 for (int i = 0; i < corners.Length; i++) triangles.Add(corners[i]);
+            }
+            else if (copy.strip)
+            {
+                for (int i = 0; i < corners.Length; i += 3) PutStrip(copy, points, uvs, corners, i, vertices, uv, triangles);
             }
             else
             {

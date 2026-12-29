@@ -23,6 +23,8 @@ public abstract class AbstractCupheadGameCamera : AbstractCupheadCamera { }
 public class CupheadLevelCamera : AbstractCupheadGameCamera
 {
     public static CupheadLevelCamera Current { get { throw null; } }
+    public float Left { get { throw null; } }
+    public float Right { get { throw null; } }
 }
 
 public class CupheadMapCamera : AbstractCupheadGameCamera
@@ -31,6 +33,13 @@ public class CupheadMapCamera : AbstractCupheadGameCamera
 }
 
 public class SceneLoaderCamera : AbstractCupheadCamera { }
+
+public class Level : MonoBehaviour
+{
+    public static Level Current { get { throw null; } }
+    public int Left { get { throw null; } }
+    public int Right { get { throw null; } }
+}
 
 public class ScrollingSprite : MonoBehaviour
 {

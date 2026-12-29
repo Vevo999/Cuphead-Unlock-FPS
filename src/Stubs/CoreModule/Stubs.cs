@@ -131,6 +131,7 @@ namespace UnityEngine
 
     public sealed class GameObject : Object
     {
+        public static GameObject Find(string name) { throw null; }
         public GameObject(string name) { }
         public Transform transform { get { throw null; } }
         public bool activeInHierarchy { get { throw null; } }
@@ -173,6 +174,20 @@ namespace UnityEngine
         public Color backgroundColor { get { throw null; } set { } }
         public CameraClearFlags clearFlags { get { throw null; } set { } }
         public Matrix4x4 projectionMatrix { get { throw null; } set { } }
+        public RenderTexture targetTexture { get { throw null; } set { } }
+    }
+
+    public sealed class Random
+    {
+        public static float value { get { throw null; } }
+    }
+
+    public class RenderTexture : Texture
+    {
+        public override int width { get { throw null; } set { } }
+        public override int height { get { throw null; } set { } }
+        public void Release() { }
+        public bool Create() { throw null; }
     }
 
     public enum CameraClearFlags { Skybox = 1, Color = 2, SolidColor = 2, Depth = 3, Nothing = 4 }

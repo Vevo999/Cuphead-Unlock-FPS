@@ -262,6 +262,11 @@ namespace CupheadUnlockFPS
                 Mirror("Level/Foreground/Flowers_1", None, 249.5f),
                 Mirror("Level/Foreground/Fog_2", -503.5f, None),
             } },
+            { "scene_level_flying_genie", new[]
+            {
+                Mirror("Level/Background", -647.5f, 647.5f),
+                Stretch("Level/Background/BG_Gradient", -733.5f, 733.5f),
+            } },
             { "scene_level_dice_palace_flying_horse", new[]
             {
                 Stretch("Level/Foreground/kd_horse_bg_vignette", -799.5f, 799.5f),
@@ -315,29 +320,47 @@ namespace CupheadUnlockFPS
                 Mirror("Background/Background_WORLD2/mausoleum_fg_w2", -790f, 801f),
             } },
             { "scene_level_flying_cowboy", new Layer[0] },
+            { "scene_level_airplane", new[]
+            {
+                Mirror("Level/BG/Sky", -853.9f, 853.9f),
+                Mirror("Level/BG/Hills", -771.3f, 863.5f),
+            } },
             { "scene_level_rum_runners", new[]
             {
                 Mirror("Level/BG/back_cave_wall_0", -1006f, 1006f),
-                Mirror("Level/BG/far_cave_1", -566f, None),
                 Mirror("Level/BG/far_city2_2", -824f, None),
                 Mirror("Level/BG/far_city1_3", -847f, None),
-                Mirror("Level/BG/mounds_5", -774f, None),
-                Mirror("Level/BG/main_city_8", -670f, 797f),
-                Mirror("Level/BG/barrel_track_10", None, 641f),
+                Mirror("Level/BG/mounds_5", -838f, None),
+                Mirror("Level/BG/main_city_8", None, 797f),
                 Mirror("Level/BG/cave_frame_11", -907f, 879f),
                 Mirror("Level/BG/jail_12", -897f, None),
                 Mirror("Level/BG/mine_track_13", -856f, None),
                 Mirror("Level/MG/lower_right_rock_0", None, 893f),
-                Mirror("Level/MG/mid_back_vine_broken_2", None, 743f),
                 Mirror("Level/MG/mid_right_rock_4", None, 901f),
-                Mirror("Level/MG/top_back_vine_7", -641f, 676f),
                 Mirror("Level/MG/mid_left_rock_9", -894f, None),
                 Mirror("Level/MG/lower_left_rock_11", -927f, None),
-                Mirror("Level/MG/low_bridge_13", -850f, 900f),
-                Mirror("Level/MG/lower_front_vines_FG", -853f, 892f),
+                Mirror("Level/MG/low_bridge_13", -868f, 900f),
+                Mirror("Level/MG/lower_front_vines_FG", -863f, 892f),
                 Mirror("Level/FG/FG_right_bottles", None, 801f),
                 Mirror("Level/FG/FG_left_crate", -868f, None),
                 Mirror("Level/FG/FG_top_ropes", -852f, 804f),
+            } },
+            { "scene_level_old_man", new[]
+            {
+                Mirror("BG/Far/Sky_0", -1086f, 1088f),
+                Mirror("BG/Far/Mountains_20", None, 963.5f),
+                Mirror("BG/Far/Mountains_30", -1110f, 1116f),
+                Mirror("BG/Far/Mountains_50", -1224.2f, 1236.2f),
+                Mirror("BG/Far/CloudsLeft_75", -465f, None),
+                Mirror("BG/Far/CloudsRight_75", None, 413f),
+                Mirror("BG/Middle/Mountains_120", None, 634.5f),
+                Mirror("BG/Middle/Mountains_130", -1059f, 1053f),
+                Mirror("BG/Middle/Forest_140", -1099.7f, 1075.7f),
+                Mirror("Stomach/Background", -953.5f, 912.5f),
+                Mirror("Stomach/Liquid", -920.5f, 915.5f),
+                Mirror("Stomach/Midground/Behind", -825.5f, 828.5f),
+                Mirror("Stomach/Midground/InFront", -800.5f, None),
+                Mirror("Stomach/Foreground/Top", -881f, 895f),
             } },
             { "scene_level_snow_cult", new[]
             {
@@ -377,6 +400,18 @@ namespace CupheadUnlockFPS
                 Mirror("BackgroundPhase3/FGSaltRight/FGSaltRightSprite", None, 312.6f),
                 Mirror("BackgroundPhase3/FGSaltLeft/FGSaltLeftSprite", -262.6f, None),
             } },
+            { "scene_level_chalice_tutorial", new[]
+            {
+                Mirror("Background", -937.8f, 954.7f),
+            } },
+            { "scene_level_graveyard", new[]
+            {
+                Mirror("AstralPlaneSpinner/Space", -683.5f, 683.5f),
+                Mirror("AstralPlaneSpinner/StarsA", -683.5f, 683.5f),
+                Mirror("AstralPlaneSpinner/StarsB", -683.5f, 683.5f),
+                Mirror("Background/devil_ph2+3_bg_small_whisps_merged_loop_parallax/devil_ph2+3_bg_small_whisps_merged_loop", -700f, 703f),
+                Mirror("Background/devil_ph2+3_bg_smoke_loop----screen_mode_parallax/devil_ph2+3_bg_smoke_loop----screen_mode", -679.5f, 679.5f),
+            } },
             { "scene_level_chess_knight", new[]
             {
                 Mirror("Level/BG/Outside", -683.5f, 681.5f),
@@ -385,7 +420,7 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_chess_pawn", new[]
             {
-                Mirror("BG/Main", -797.4f, 803.4f),
+                Mirror("BG/Main", -797.4f, 789.4f),
                 Mirror("BG/MainTopper", -801.4f, 803.4f),
             } },
             { "scene_level_chess_queen", new[]
@@ -411,6 +446,12 @@ namespace CupheadUnlockFPS
                 Mirror("BG/Foreground", -860.5f, 808.5f),
                 Mirror("BG/ForegroundRight", None, 52.7f),
                 Mirror("BG/ForegroundLeft", -312.3f, None),
+            } },
+            { "scene_level_chess_castle", new[]
+            {
+                Mirror("Sky", -833.5f, 833.5f),
+                Mirror("Castle", -874.1f, 784.7f),
+                Mirror("Platform", -1082.1f, 1075.2f),
             } },
         };
     }

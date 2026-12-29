@@ -5,7 +5,7 @@ namespace CupheadUnlockFPS
 {
     /// Ultrawide: shows more scenery at the sides, with the original proportions and the original height.
     /// The picture grows as far as the art of the current scene goes. In stages, Layers continues each drawing past its end;
-    /// the few stages that it does not cover end in a dark border (SideScenery), after the last of their own art.
+    /// run and gun stages show the last of their own art and then its reflection (SideScenery).
     /// Title, menus, shops, cutscenes and the scenes in "framed" keep the game's 16:9 picture, with a soft dark border (Border.cs).
     public static partial class Wide
     {
@@ -42,8 +42,6 @@ namespace CupheadUnlockFPS
             // Stages
             // The wall behind the castle of the baroness is cut on the right, so the picture opens more to the left.
             { "scene_level_baroness", Art(-1250f, 750f) },
-            { "scene_level_chalice_tutorial", Art(-894f, 1015f) },
-            { "scene_level_chess_castle", Art(-919f, 924f) },
         };
 
         private static readonly Limits noExtraArt = new Limits { half = 0f };
@@ -122,8 +120,11 @@ namespace CupheadUnlockFPS
             keepEdges = false;
             ResetSides();
             ResetLayers();
+            string scene = camera == null ? null : camera.gameObject.scene.name;
+            ResetBodies(scene);
+            ResetWalls(scene);
+            ResetBackdrop(scene);
             if (camera == null) return;
-            string scene = camera.gameObject.scene.name;
             scenes.TryGetValue(scene, out limits);
             // The title and the menus use the same kind of camera, but they are not stages.
             filled = camera is CupheadLevelCamera && scene.StartsWith("scene_level_") && !framed.Contains(scene);
@@ -146,7 +147,7 @@ namespace CupheadUnlockFPS
             camera.position = position;
             if (limits == null || camera != current.transform) return;
             toOriginal = x - position.x;
-            // The invisible walls around the players stay where the original game has them.
+            // The invisible walls around the players keep the places of the original game; UpdateWalls opens some of them.
             if (walls == null) walls = camera.Find("Colliders");
             if (walls == null) return;
             Vector3 local = walls.localPosition;
@@ -195,6 +196,9 @@ namespace CupheadUnlockFPS
             }
             else if (ReferenceEquals(camera, current))
             {
+                UpdateWalls(current as CupheadLevelCamera);
+                FindBodies(current);
+                UpdateBackdrop(current);
                 if (layers != null) UpdateLayers(current);
                 else if (filled) UpdateSides(current);
             }

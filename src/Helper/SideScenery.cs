@@ -7,15 +7,13 @@ namespace CupheadUnlockFPS
 {
     /// Fills the sides of the stages without a layer table. Each side is drawn by two cameras: one shows the scenery next to
     /// the edge reflected, so both halves of the join match, and one continues the real characters and shots over it.
-    /// Characters, shots and HUD are never reflected. The sides then fade into black.
+    /// Characters, shots and HUD are never reflected.
     public static partial class Wide
     {
         /// An unused layer of the game. Scenery without colliders moves to it, so it can be drawn on its own.
         private const int SceneryLayer = 29;
         /// Another unused layer, for the dark borders.
         private const int FadeLayer = 28;
-        /// In units of the original 1280 wide picture.
-        private const float FadeLength = 70f, SliverLength = 20f;
         private const int TopSorting = 1908977247;
         private const int BackgroundSorting = 1476054201, DefaultSorting = 0, ForegroundSorting = 1332646295;
         private const int FirstScan = 3;
@@ -27,7 +25,6 @@ namespace CupheadUnlockFPS
         {
             public Camera scenery, actors;
             public BlurOptimized blur;
-            public Transform gradient, black;
         }
 
         private class Parked
@@ -109,13 +106,6 @@ namespace CupheadUnlockFPS
             Draw(right.scenery, main, rightRect, 2f * edge - from, 2f * edge - to);
             Draw(left.scenery, main, leftRect, to - 2f * edge, from - 2f * edge);
 
-            // A sliver of reflected scenery cannot be told from the real one, and is too narrow for a soft border.
-            if (half - edge > SliverLength * main.orthographicSize / 360f)
-            {
-                Darken(right, main, edge, half, 1f);
-                Darken(left, main, edge, half, -1f);
-            }
-
             BlurOptimized blur = main.GetComponent<BlurOptimized>();
             CopyBlur(blur, left.blur);
             CopyBlur(blur, right.blur);
@@ -135,21 +125,6 @@ namespace CupheadUnlockFPS
                 CopyBlur(original, side.blur);
             }
             return side;
-        }
-
-        /// Covers a side with a gradient that starts clear at the edge of the game picture and ends in black.
-        private static void Darken(Side side, Camera main, float edge, float half, float direction)
-        {
-            if (side.gradient == null)
-            {
-                side.gradient = NewShade(side.actors, GradientTexture());
-                side.black = NewShade(side.actors, BlackTexture());
-            }
-            float size = main.orthographicSize;
-            float length = Mathf.Min(FadeLength * size / 360f, half - edge);
-            float z = (main.nearClipPlane + main.farClipPlane) / 2f;
-            Shade(side.gradient, edge * direction, length * direction, size, z);
-            Shade(side.black, (edge + length) * direction, (half - edge - length + 10f) * direction, size, z);
         }
 
         private static void Shade(Transform shade, float x, float width, float size, float z)
@@ -186,14 +161,6 @@ namespace CupheadUnlockFPS
             return texture;
         }
 
-        private static Texture2D BlackTexture()
-        {
-            Texture2D texture = new Texture2D(1, 1);
-            texture.SetPixel(0, 0, new Color(0f, 0f, 0f, 1f));
-            texture.Apply();
-            return texture;
-        }
-
         private static Camera NewCamera(Camera main, string name, float behind)
         {
             GameObject go = new GameObject("CupheadUnlockFPS " + name);
@@ -213,7 +180,7 @@ namespace CupheadUnlockFPS
             camera.farClipPlane = main.farClipPlane;
             camera.backgroundColor = main.backgroundColor;
             camera.cullingMask = camera.clearFlags == CameraClearFlags.Nothing
-                ? main.cullingMask & ~(1 << SceneryLayer) | 1 << FadeLayer
+                ? main.cullingMask & ~(1 << SceneryLayer)
                 : 1 << SceneryLayer;
             camera.rect = rect;
             camera.projectionMatrix = Matrix4x4.Ortho(from, to, -size, size, main.nearClipPlane, main.farClipPlane);

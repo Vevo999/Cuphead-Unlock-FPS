@@ -38,6 +38,12 @@ static class Patcher{
  static void Swap(MethodDefinition d,int expect,Func<Instruction,bool> f,string to){int c=0;foreach(var i in d.Body.Instructions)if(f(i)){i.OpCode=OpCodes.Call;i.Operand=W(to);c++;}
   if(c!=expect)throw new Exception($"{d.FullName}: {c} found, expected {expect}");Log($"wide  {d.FullName} x{c}");}
  static bool Calls(Instruction i,string s)=>i.Operand is MethodReference r&&r.Name==s;
+ // Passes a value through the ultrawide code, in one method and its coroutine ("*": in the whole class).
+ static void Pass(string t,string s,int expect,Func<Instruction,bool> f,string to){int c=0;var y=T(t);
+  foreach(var d in y.Methods.Where(x=>s=="*"||x.Name==s).Concat(y.NestedTypes.Where(x=>s=="*"||x.Name.StartsWith("<"+s+">")).SelectMany(x=>x.Methods)).Where(x=>x.HasBody)){var p=d.Body.GetILProcessor();
+   foreach(var i in d.Body.Instructions.Where(f).ToList()){p.InsertAfter(i,p.Create(OpCodes.Call,W(to)));c++;}}
+  if(c!=expect)throw new Exception($"{t}.{s} {to}: {c} found, expected {expect}");Log($"reach {t}.{s} x{c}");}
+ static bool Edge(Instruction i,string side)=>i.Operand is MethodReference r&&r.Name=="get_"+side&&r.DeclaringType.Name=="Level";
 #endif
  static IEnumerable<MethodDefinition> Bodies()=>m.GetTypes().Where(x=>!x.FullName.StartsWith("CupheadUnlockFPS.")).SelectMany(x=>x.Methods).Where(x=>x.HasBody);
  public static bool IsPatched(string file){using(var x=ModuleDefinition.ReadModule(file))return x.GetType("CupheadUnlockFPS.FpsUnlock")!=null;}
@@ -82,6 +88,20 @@ ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move
   foreach(var (t,f) in new[]{("WeaponHomingProjectile","findBestTarget"),("WeaponCrackshotProjectile","findBestTarget"),("WeaponCrackshotExProjectile","findBestTarget"),("PlaneWeaponBombExProjectile","FindTarget"),("PlaneWeaponChalice3WayExProjectile","FindTarget")})
    Swap(M(t,f),2,i=>Calls(i,"ContainsPoint"),"InOriginalView");
   {var b=M("AbstractCupheadCamera","LateUpdate").Body;var p=b.GetILProcessor();var f=b.Instructions.Single(i=>Calls(i,"UpdateRect"));p.InsertAfter(f,p.Create(OpCodes.Call,W("LateUpdate")));p.InsertAfter(f,p.Create(OpCodes.Ldarg,b.ThisParameter));}
+  // the invisible walls, and in the same stages the places where attacks turn, land or leave the screen (see Walls.cs)
+  foreach(var (t,s) in new[]{("LevelPlayerMotor","ClampToBounds"),("PlanePlayerMotor","ClampPosition"),("PlayerSuperChaliceBounceBall","CheckEdges")})foreach(var side in new[]{"Left","Right"})Pass(t,s,1,i=>Edge(i,side),"Reach"+side);
+  foreach(var (t,s,x,c) in new[]{("PirateLevelBarrel","move_cr",-570f,3),("PirateLevelDogFish","*",-1000f,1),("PirateLevelShark","*",-950f,2),
+   ("BaronessLevelCandyCorn","MoveAlongX",-640f,1),("BaronessLevelCupcake","BoundaryCheck",-540f,1),("BaronessLevelGumball","move_cr",-640f,1),("BaronessLevelGumball","move_cr",-940f,1),("BaronessLevelJellybeans","*",-640f,1),("BaronessLevelPeppermint","*",-640f,2),("BaronessLevelPlatform","*",-640f,2),
+   ("FlyingBirdLevelBirdEgg","Update",-640f,1),("FlyingBirdLevelEnemy","*",-740f,1),("FlyingBirdLevelLaser","*",-740f,1),("FlyingBlimpLevelStars","*",-840f,1),("FlyingBlimpLevelUFO","move_cr",-640f,1),
+   ("FlyingCowboyLevelBeans","*",-745f,1),("FlyingCowboyLevelBackshot","waitToShoot_cr",-550f,2),("FlyingGenieLevelGem","*",-640f,1),("FlyingGenieLevelObelisk","*",-840f,1),("FlyingGenieLevelSpawner","*",-640f,2),("DicePalaceFlyingHorseLevelMiniHorse","*",-740f,1),
+   ("SlimeLevelTinySlime","move_cr",-640f,1),("SlimeLevelTinySlime","move_cr",640f,1),("SlimeLevelTombstone","*",-500f,3),("SlimeLevelTombstone","*",500f,3),
+   ("DicePalaceEightBallLevelEightBall","spawn_balls_cr",-640f,1),("DicePalaceEightBallLevelEightBall","spawn_balls_cr",640f,1),("DicePalaceEightBallLevelPoolBall","check_dying_cr",-840f,1),("DicePalaceEightBallLevelPoolBall","check_dying_cr",840f,1)})Pass(t,s,c,i=>K(i,x),"Reach");
+  Pass("PirateLevelBarrel","move_cr",1,i=>K(i,805f),"ReachWidth");
+  Pass("SlimeLevelSlime","*",4,i=>i.OpCode==OpCodes.Ldfld&&((FieldReference)i.Operand).Name=="maxX","Reach");
+  Pass("FlyingCowboyLevelBackshot","*",3,i=>i.OpCode==OpCodes.Ldsfld&&((FieldReference)i.Operand).Name=="AttackPosition","Reach");
+  foreach(var (t,s,side,c) in new[]{("RobotLevelHelihead","check_sound_cr","Left",1),("RobotLevelHelihead","horizontalMovement_cr","Left",1),("RobotLevelOrb","*","Left",1),("FlyingMermaidLevelTurtle","move_cr","Left",1),
+   ("FlyingGenieLevelBouncer","OnCollisionWalls","Left",1),("DicePalaceChipsLevelChips","LevelInit","Left",1),("DicePalaceChipsLevelChips","LevelInit","Right",1)})Pass(t,s,c,i=>Edge(i,side),"Reach"+side);
+  Pass("FlyingMermaidLevelMermaid","summon_pufferfish_cr",1,i=>Edge(i,"Left"),"ReachSome");
   {var b=M("PlayerScreenEffectController","UpdateToCamera").Body;var p=b.GetILProcessor();var c=b.Instructions.Single(i=>K(i,360f));p.InsertAfter(c.Next,p.Create(OpCodes.Mul));p.InsertAfter(c.Next,p.Create(OpCodes.Call,W("Cover")));}
 #endif
   foreach(var x in Bodies())x.Body.OptimizeMacros();
