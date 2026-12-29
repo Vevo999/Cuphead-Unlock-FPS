@@ -44,6 +44,8 @@ namespace CupheadUnlockFPS
             /// A strip of the filmed book, and the frame it is cut from when that is not the one of the source (Cutscenes.cs).
             public Piece piece;
             public Sprite still;
+            /// The drawing itself, or a part of it, that moves out with the edge of the picture (Aside.cs).
+            public Part part;
             // A tile: how far from its source, along the scrolling root.
             public Transform root;
             public float shift;
@@ -190,6 +192,7 @@ namespace CupheadUnlockFPS
         {
             if (layer.behind != null) AddEnds(r, layer.behind);
             int first = copies.Count;
+            if (layer.parts != null) AddParts(r, layer.parts);
             if (!float.IsNaN(layer.left)) AddEnd(r, layer.left, -1, layer.stretch, layer.leftJoin);
             if (!float.IsNaN(layer.right)) AddEnd(r, layer.right, 1, layer.stretch, layer.rightJoin);
             for (int i = first; layer.behind != null && i < copies.Count; i++) copies[i].ahead = true;
@@ -288,13 +291,20 @@ namespace CupheadUnlockFPS
                 if (on) Sync(copy);
                 if (copy.renderer.enabled != on) copy.renderer.enabled = on;
             }
+            // Only now: the other copies still needed the real colour.
+            for (int i = 0; i < copies.Count; i++)
+                if (copies[i].part != null && copies[i].renderer.enabled) HideSource(copies[i].source);
         }
 
         private static void Sync(Copy copy)
         {
             SpriteRenderer source = copy.source;
             Vector3 position = copy.from.position;
-            if (copy.side == 0)
+            if (copy.part != null)
+            {
+                position.x += copy.part.side * Wider();
+            }
+            else if (copy.side == 0)
             {
                 Vector3 shift = copy.root.TransformVector(new Vector3(copy.shift, 0f, 0f));
                 position.x += shift.x;
@@ -367,6 +377,10 @@ namespace CupheadUnlockFPS
             if (copy.piece != null)
             {
                 PutPiece(copy.piece, points, uvs, corners, vertices, uv, triangles);
+            }
+            else if (copy.part != null)
+            {
+                PutPart(copy.part, points, uvs, corners, vertices, uv, triangles);
             }
             else if (copy.side == 0)
             {

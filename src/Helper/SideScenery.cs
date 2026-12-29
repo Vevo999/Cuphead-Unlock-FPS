@@ -287,6 +287,7 @@ namespace CupheadUnlockFPS
             for (int i = 0; i < hidden.Count; i++)
                 if (hidden[i] != null) hidden[i].enabled = true;
             hidden.Clear();
+            ShowSources();
         }
     }
 }

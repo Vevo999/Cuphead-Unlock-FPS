@@ -18,6 +18,8 @@ namespace CupheadUnlockFPS
             public Join leftJoin, rightJoin;
             /// One more part of the same drawing, behind this one. Set while a stage loads.
             public Layer behind;
+            /// Drawn in place of the drawing itself (Aside.cs).
+            public Part[] parts;
         }
 
         /// Another part of the drawing, moved but not mirrored, that carries on from its end.
@@ -52,6 +54,24 @@ namespace CupheadUnlockFPS
         private static Layer Move(string path, float left, float right, Join leftJoin, Join rightJoin)
         {
             return new Layer { path = path, left = left, right = right, leftJoin = leftJoin, rightJoin = rightJoin };
+        }
+
+        /// The whole drawing moves out with one side of the picture.
+        private static Layer Aside(string path, int side)
+        {
+            return new Layer { path = path, left = None, right = None, parts = new[] { new Part { from = None, to = None, side = side } } };
+        }
+
+        /// What is left of this x moves to the left, the rest to the right.
+        private static Layer Split(string path, float at)
+        {
+            return new Layer { path = path, left = None, right = None, parts = new[] { new Part { from = None, to = at, side = -1 }, new Part { from = at, to = None, side = 1 } } };
+        }
+
+        /// Without its ragged ends.
+        private static Layer Trim(string path, float from, float to)
+        {
+            return new Layer { path = path, left = None, right = None, parts = new[] { new Part { from = from, to = to } } };
         }
 
         private static Layer Mirror(string path, float left, float right)
@@ -101,6 +121,7 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_flower", new[]
             {
+                Aside("Level/Foreground/flower_bg_fg-bush", 1),
                 Move("Level/Sky_sea/flower_bg_sky", -699f, 707f,
                     new Join(1304f, 232.5f, -674f, 48f, "422335665666666666664201356666", "zz-xyzxyzxyyyyz-zz_--_--____--z--x--x-_z____________________-__z-_y--z--z-_-______________"),
                     new Join(1372f, 232.5f, 702f, 3f, "000000000000000000000000000000", "_________________________________-__y__x-_x--y--z--_______________________________________")),
@@ -111,16 +132,12 @@ namespace CupheadUnlockFPS
                 Move("Level/Background/flower_bg_main", -694f, 704f,
                     new Join(586f, 404.5f, -697f, 11f, "0000000000000000000111111111111111100111111111011111", "__________________________________________________________________________________________jmuYdjWadWYZWYYYYXbZYebbgeeiffkhhmiiokjpmlronspotqotqnsolrojrnjrnj"),
                     new Join(254f, 404.5f, 710f, 14f, "1111111111111111111111111111111111111100011111100000", "pnozwx_______-_rp_ddqTTgNNZNMYZYj-z______________________________________________________________________z__y__y__x__y__w__o__cv_PdqFPdBJVBGREKTKPXRWdafljnt")),
-                Mirror("Level/Foreground/flower_bg_fg-bush", None, 205.5f),
                 Move("Level/Foreground/flower_bg_fg", -711f, 732f,
                     new Join(376f, 148f, -718f, 24f, "00000000001222222222", "__________________xz_eq_Wn_Om_Ln_Mu_Q__Y__n__x______________"),
                     new Join(1024f, 148f, 728f, 3f, "00000000000000000000", "")),
                 Move("Level/Background/flower_bg_main", 1f, None,
                     new Join(1368f, 404f, -1002f, 8f, "vvvvvvvvvvuuuuuuuuuuuuuuuuuuuuqlkjjheaUOI6000000000", "", 6f),
                     null),
-                Move("Level/Foreground/flower_bg_fg-bush", None, 1f,
-                    null,
-                    new Join(270f, 402f, 202f, 30f, "000000000000000000000000000000000000000000000000000", "")),
             } },
             { "scene_level_train", new[]
             {
@@ -130,25 +147,29 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_veggies", new[]
             {
+                Aside("Foreground/veggie_bg_0001", 1),
+                Aside("Foreground/veggie_bg_0002", -1),
                 Move("Background/veggie_bg_0012", -730.5f, 725f,
                     new Join(718f, 410.7f, -710f, 45f, "3333310000000011223333333333333333333", "_______________________-z-zyzzxyzxyzyz-z-_--_--_-z_yz-yy-xyzxyzyyzzzz-zz---_---_-__-_--_----z--z--z_-z_-z__-__-"),
                     new Join(642f, 410.7f, 702f, 43f, "0000000000000000000000000000000000000", "__________________________________-__z-_zz-yz-zz_z-_--_--_--_z-_zz_z-_--_--_---zzzyyyyyyyyxyyyyzyzzzzzzzzzzzzzz")),
                 Move("Background/veggie_bg_0011", -697.6f, 655.2f,
                     new Join(528f, 134.5f, -681f, 26f, "000000000000000", "_____________________z_-uxxswwqvvquvquvswwvwx"),
-                    null),
+                    new Join(658f, 134.5f, 556f, 48f, "000000000000000", "")),
                 Move("Background/veggie_bg_0010", -701.9f, 651.3f,
                     new Join(590f, 420.8f, -685f, 27f, "00000000000000000000000000000000", ""),
-                    null),
+                    new Join(712f, 420.8f, 558f, 48f, "BBBBBBBBB97532000000000000000000", "_______________________________________________________________sqrnkkliikhgjgfjgfjgfkggnlkwww___")),
                 Move("Background/veggie_bg_0009", -682f, 622f,
                     new Join(1242f, 54.9f, -698f, 48f, "33333333200", "__________________________z--yzyx"),
-                    null),
-                Mirror("Background/veggie_bg_0008", -674.6f, 669.5f),
+                    new Join(1228f, 54.9f, 559f, 48f, "11111100000", "_________xwv_-z__________________")),
+                Move("Background/veggie_bg_0008", -674.6f, 669.5f,
+                    null,
+                    new Join(1186f, 111.3f, 568f, 48f, "77777777554220", "")),
                 Move("Background/veggie_bg_0007", -671.9f, 683.1f,
                     new Join(1276f, 111.3f, -677f, 11f, "00000000000000000", ""),
-                    null),
+                    new Join(1178f, 111.3f, 579f, 48f, "33333333320135777", "_____________________xyx___________________________")),
                 Move("Background/veggie_bg_0006", -688f, 636f,
                     new Join(960f, 60.7f, -709f, 48f, "555555555554200", "__________________wvvz-______________________"),
-                    null),
+                    new Join(1248f, 60.7f, 566f, 48f, "000000000000000", "_____________________vvwz____________________")),
                 Move("Background/veggie_bg_0005", -678f, 679.5f,
                     new Join(236f, 40.5f, -702f, 38f, "000000000002333", "__________________vwxqqsqqrqprssuuuxxz_______"),
                     new Join(984f, 40.5f, 694f, 38f, "000000000000000", "__________________zxyvvzxz_-_________________")),
@@ -157,8 +178,7 @@ namespace CupheadUnlockFPS
                     new Join(456f, 2.8f, 683f, 14f, "0000000001000000", "")),
                 Move("Midground/veggie_bg_0003", -681f, 664f,
                     new Join(998f, 18.8f, -691f, 13f, "000000000000111111111111111111", "_________________________________________sxwitsdpoZnmYmlYlkZmlbonerpiwtnyws_xw_zy_--_-____"),
-                    null),
-                Mirror("Foreground/veggie_bg_0001", None, 674.2f),
+                    new Join(482f, 18.8f, 652f, 48f, "000000000000000000000000000000", "_____________________NPEPRCfhVmneoohqqkqqippfoodlnZikWgiUfhTghUijWkmXoocrsgvvnyys__x______")),
             } },
             { "scene_level_frogs", new[]
             {
@@ -221,20 +241,24 @@ namespace CupheadUnlockFPS
                 Move("Background/Hive/1/1B/Front", -756f, 766f,
                     new Join(724f, 282.6f, -773f, 48f, "9999999998789878655799787753310024688", "____________vsozwtzyy_-___________________-zz-ywzxuzwsywrywqyvpyvqzws-xw-z-___y-_UUoJHWECNFCMIENMIPSOVaXdhgnrs_"),
                     new Join(402f, 282.6f, 751f, 48f, "7777777757775310213535777777777777533", "______________________________-__xxw_______________--yxyxyz_xy_zz_-zy-yv_zu_-w_-y______________________________")),
-                Mirror("Honey/Waterfalls/Left/bee_bg_honeyfalls_a_0001", None, -1f),
-                Mirror("Honey/Waterfalls/Right/bee_bg_honeyfalls_a_0001", None, -1f),
-                Mirror("Honey/Bottom/sprite_honey_bottom_b", -726.2f, 730.2f),
-                Mirror("Honey/Bottom/sprite_honey_bottom_a", -726.2f, 730.2f),
+                Mirror("Honey/Waterfalls/Left/bee_bg_honeyfalls_a_0001", None, 0f),
+                Mirror("Honey/Waterfalls/Right/bee_bg_honeyfalls_a_0001", None, 0f),
+                Mirror("Honey/Bottom/sprite_honey_bottom_b", -716f, 698f),
+                Mirror("Honey/Bottom/sprite_honey_bottom_a", -716f, 698f),
             } },
             { "scene_level_mouse", new[]
             {
+                Split("Foreground/mouse_bg_foreground_a", 0f),
+                Split("AlternateForeground/mouse_bg_foreground_a", 0f),
                 Move("Background/mouse_bg_background", -674f, 602f,
                     new Join(760f, 458.5f, -683f, 29f, "333333322220212013333222333333331000100001", "w__t-_ow_kr_ho_gn_go_ho_io_jo_ko_ko_ko_lo_noypowsputorunoumotkntlouorwrwzw-_____________z__y__w__u-_sw_qu-qs-pp-om-nj-ni-oj-qm"),
-                    null),
+                    new Join(520f, 458.5f, 555f, 48f, "000000000000000000000000000013531000000000", "___-__z__y__y__x__w__w__w__w__v__u__u-_u__v-_x___________________________________x__vx_us_wr_xt_zw_-z_________________________")),
                 Move("Background/mouse_bg_wall", -672f, 672f,
                     new Join(1208f, 458.5f, -675f, 5f, "11110001111101110000011111101100110101100100100100000011111", "rw-koufkpcelYbhXahYbkbfqfmyho_ip_ip_io_gn-ejvYbmTTbNLQIFKHEIKGMNLRQQWSUZTWbUXbVZcWZbWXYVVWSRTPOQNMOMKMKHJIFHHEFFEEFEFFEFFEFHFHJHJMKLONNNMNJHLECH76D54B75EBAJGGQNNXTVeZcmgkuou_w__"),
-                    null),
-                Mirror("Background/mouse_bg_wall/mouse_bg_phase_1_wall_Front", -673.5f, 669.5f),
+                    new Join(1110f, 458.5f, 595f, 48f, "DDDDBDFHIJJKKKJJJKJJJKKKKKKKKKKKKKKJIIHHFDB9777532013454677", "_____-__x__v__r__p_-m_ujvofohcfZWYSQSMLNIHLFEKEEKEEKEFKEGJEFIDEHBEGADGADGBEHCEIDEJEEKEFKEFKCEJAEJAEKAGMCIOELQHOTLTVOWWSZYVaZWbaXbbXabWYZVWYTSYSRaTReXUidYnidroivtnwwrxxuyzwz-x-_z")),
+                Move("Background/mouse_bg_wall/mouse_bg_phase_1_wall_Front", -673.5f, 669.5f,
+                    null,
+                    new Join(372f, 108f, 590f, 48f, "986542011111122", "949746644744944C45F78IBAJCBKDCKECKECLEDNGEOIG")),
                 Move("AlternateForeground/mouse_bg_foreground_b2", -678f, 692f,
                     new Join(1306f, 458.5f, -685f, 11f, "11111100000111111000", "___________________________sv_mo_jjziixiiwjjwklwprw_________"),
                     null),
@@ -247,8 +271,6 @@ namespace CupheadUnlockFPS
                 Move("AlternateForeground/mouse_bg_foreground_b1", -692f, 686f,
                     new Join(488f, -108.5f, -687f, 3f, "0000000000000000000000", "___________________________________yusroopikofipehqdhrejslpwtwx___"),
                     new Join(868f, -108.5f, 687f, 3f, "0000000000000000000000", "_____________________________________wi_xW_wO_yL_-M__Q__Y__o______")),
-                Mirror("Foreground/mouse_bg_foreground_a", -688f, 699f),
-                Mirror("AlternateForeground/mouse_bg_foreground_a", -690f, 699f),
             } },
             { "scene_level_dragon", new[]
             {
@@ -267,6 +289,11 @@ namespace CupheadUnlockFPS
             { "scene_level_flying_blimp", new Layer[0] },
             { "scene_level_slime", new[]
             {
+                Aside("LevelArt/FG/slime_bg_fg_mushrooms_left", -1),
+                Aside("LevelArt/FG/slime_bg_fg_mushrooms_right", 1),
+                Aside("LevelArt/FG/slime_bg_fg_leaves_2", 1),
+                Aside("LevelArt/FG/slime_bg_fg_left_branch", -1),
+                Aside("LevelArt/FG/slime_bg_fg_right_branches", 1),
                 Move("LevelArt/BG/slime_bg_bg_far_forest", -705.5f, 665.5f,
                     new Join(438f, 269.5f, -705f, 13f, "11000001110000010010000100011111111", "_________y__w__u_-w__x__w_zs_voyqjungtmgtnguoftofsnfrmhslkvnoxorzqtzqtxpvyox_q__v__-_____-vxpdeaNONIIJJIK"),
                     null),
@@ -279,12 +306,6 @@ namespace CupheadUnlockFPS
                 Move("LevelArt/MG/slime_bg_mg_main_ground", -693f, 687f,
                     new Join(880f, 472f, -700f, 27f, "000000000000022222222222222222222222222222222222222222210000", "_____________________________________________________________________________________________UNVLELICJHCJFDJEEJDEICEHCEGEEFFEFHEFIFFIGGIGFHFFHFGIHKLLOPRWWYfcfmikqnosposrprrqs______"),
                     new Join(1392f, 472f, 694f, 29f, "333333333333333333333333333100000000121000113333333100000000", "______________________________________________________________________________kwlevgdwgbthYpjWmmUioTgrUgvWgwYgwZfsYdlWceUaYVcWYfWfkcorkxxt__z_______________________________________")),
-                Move("LevelArt/FG/slime_bg_fg_mushrooms_left", -275.5f, None,
-                    new Join(298f, 126.5f, -270f, 30f, "00000000000000000", "_____w__w_yy_uy_q-_nz_nzzo-wqzsqunpqellajiXjkXknaor"),
-                    null),
-                Move("LevelArt/FG/slime_bg_fg_mushrooms_right", None, 424f,
-                    null,
-                    new Join(370f, 164f, 438f, 42f, "3333333333333331000000", "____________or_ag_Ud_Rc_LY_FX_CZ_Ac_Ai_Cq_Ey_I__N__P__S__V__Y__f__")),
             } },
             { "scene_level_baroness", new Layer[0] },
             { "scene_level_robot", new[]
@@ -295,6 +316,10 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_clown", new[]
             {
+                Aside("Foreground/Left_Sign_L2", -1),
+                Aside("Foreground/Right_Sign_L2", 1),
+                Aside("Foreground/Right_Sign_L2/Right_Sign_Light", 1),
+                Aside("Foreground/Right_Flag_L3", 1),
                 Move("Background/Sky_L1", -742f, 748f,
                     new Join(720f, 407f, -727f, 48f, "9999999864210000", "QMJPLJNJHNMIPUNWhYewmj_wo__r__t__w_-z__-________"),
                     new Join(524f, 407f, 709f, 48f, "0000000000000000", "__________________________w__w__x__z____________")),
@@ -319,12 +344,6 @@ namespace CupheadUnlockFPS
                     new Join(1376f, -235f, -704f, 48f, "000", "abcghioop"),
                     new Join(1220f, -235f, 699f, 37f, "000", "onoxww___")),
                 Mirror("Foreground/Back_Shadow_L0", -755f, 755f),
-                Move("Foreground/Left_Sign_L2", -198f, None,
-                    new Join(320f, 69.5f, -209f, 48f, "00000000013577", "_________ZNfYPhhZrofwsiwuhtrconWghQaaKUUFO"),
-                    null),
-                Move("Foreground/Right_Sign_L2", None, 217.5f,
-                    null,
-                    new Join(226f, 61f, 210f, 38f, "3333333332110000", "___lmsRNaNLbORlRYvWi_cw_j__r__y_________________")),
             } },
             { "scene_level_sally_stage_play", new[]
             {
@@ -374,6 +393,9 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_dice_palace_domino", new[]
             {
+                Aside("Level/Foreground/GearMid", 1),
+                Aside("Level/Foreground/Wheel", -1),
+                Aside("Level/Foreground/Domino3", 1),
                 Move("Level/Background/WhiteBackground", -698f, 698f,
                     new Join(458f, 424.5f, -649f, 48f, "999999AA9878876555431100100011111112322222333555557777", ""),
                     new Join(850f, 424.5f, 692f, 14f, "000100000000000000000011111111111111111111000000000000", "")),
@@ -382,19 +404,18 @@ namespace CupheadUnlockFPS
                     new Join(974f, 15f, 947f, 48f, "000", "")),
                 Mirror("Level/MidGround/WallShadow", -403f, None),
                 Mirror("Level/Background/Floor/FloorShadow", None, 419.5f),
-                Mirror("Level/MidGround/Hydraulic/HydraulicBack_1", -24f, None),
                 Move("Level/MidGround/Hydraulic/HydraulicTube_1", -260f, None,
                     new Join(306f, 76.5f, -135f, 48f, "11110001111", ""),
                     null),
                 Move("Level/MidGround/Hydraulic/HydraluicTube_2", -258.5f, None,
                     new Join(250f, 41.5f, -196f, 48f, "3322100", ""),
                     null),
-                Mirror("Level/MidGround/Hydraulic/HydraulicTop_2", -56f, None),
-                Mirror("Level/Foreground/Domino3", None, 46.5f),
                 Stretch("Level/Foreground/Vignette", -692f, 692f),
             } },
             { "scene_level_dice_palace_chips", new[]
             {
+                Aside("Level/Background/poker_fg_arm", 1),
+                Aside("Level/Background/poker_fg_hands", -1),
                 Move("Level/Background/poker_bg_far", -623.5f, 685.5f,
                     new Join(954f, 342.5f, -666f, 48f, "00000000011344444444444455555556666666677777", "_zy_xx_wx_wy_xy_yz_zzzzzyzzy-zyzyyzyyzyyzxyzyyzyzzzyzywwwusrroopnlqomtrpwvuyyy---____-----zzzzzzzyyzyyyyyyyyzyz-z-_-________________"),
                     new Join(1114f, 342.5f, 670f, 26f, "11122222222211000111222222211111011222222222", "_______________________________________vuyqotporrqtwwy______________________________________-yyvvuqsrorolqojqojrojspmvrowusxwvywwxww")),
@@ -402,10 +423,6 @@ namespace CupheadUnlockFPS
                     new Join(1296f, 409.5f, -698f, 48f, "00000000000000000000000000000000000000013578ACCCCCCCC", "___________________________________________________________________________________________________dkucjmZeeXaVWTLTKBSC4T44V44Y94eF4iP4mZ4oj4pw4u_Cy_O__i______"),
                     new Join(668f, 409.5f, 666f, 48f, "99999999999997642222222222222222222211111000000000000", "_________________________________________________________________________________________________________x__r_xjwobgdURUNDMK5GG4DE49E47D45D44D44E45G47J4BM7EOBG")),
                 Mirror("Level/Background/SmokeTop", -659f, 659f),
-                Mirror("Level/Background/poker_fg_arm", None, 280.5f),
-                Move("Level/Background/poker_fg_hands", -175f, None,
-                    new Join(260f, 104.5f, -126f, 48f, "00000000000000", "444444444444444444444444444444QNH__t______"),
-                    null),
             } },
             { "scene_level_dice_palace_cigar", new[]
             {
@@ -422,17 +439,19 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_dice_palace_booze", new[]
             {
+                Aside("BackgroundHandler/Plants/LeftPlant", -1),
+                Aside("BackgroundHandler/Plants/PottedPlant", 1),
+                Aside("BackgroundHandler/TableOne/Table1", -1),
+                Aside("BackgroundHandler/TableOne/BeastLady", -1),
+                Aside("BackgroundHandler/TableOne/DemonLord", -1),
+                Aside("BackgroundHandler/TableOne/DrinksTable1", -1),
+                Aside("BackgroundHandler/TableOne/SpotlightTable1", -1),
+                Aside("BackgroundHandler/TableOne/FurStoleWoman", -1),
+                Aside("BackgroundHandler/TableOne/DemonLordArm", -1),
+                Aside("BackgroundHandler/FancyCouple", 1),
                 Move("BackgroundHandler/Backdrop", -673f, 681f,
                     new Join(1120f, 333.5f, -680f, 48f, "7777777777777777777777777777777777777753100", "H44C44944644444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444A44G47N6DWCIdHN"),
                     new Join(760f, 333.5f, 670f, 48f, "5543111244453100001233331111111100000013555", "__y__x__w__tz_pu_lpyhjqcbiWUZQNQKHJEEEBDCACCAEDBFFDIIFLLHONKSQMUSNWTOWSOURNSONQNLOKINIHLGFKFEKEEJDDICCHCBIDCMFFUMMgYYyrq_________")),
-                Mirror("BackgroundHandler/Plants/LeftPlant", -113f, None),
-                Mirror("BackgroundHandler/TableOne/Table1", -306.5f, None),
-                Move("BackgroundHandler/TableOne/SpotlightTable1", -312.5f, None,
-                    new Join(582f, -8f, -306f, 3f, "000000000000000000000000000000000000", ""),
-                    null),
-                Move("BackgroundHandler/TableOne/FurStoleWoman", -276f, None,
-                    new Join(330f, 264.5f, -306f, 48f, "0000000000000000000000000000000000", ""),
-                    null),
                 Move("BackgroundHandler/Ground", -654.5f, 690.5f,
                     new Join(1222f, 166f, -688f, 48f, "EEEEEEDBBBA87754643101", "WZaZccbdcdedeedeecddbdcacbZccaddceffhijlmoopssswwwy_-_____________"),
                     new Join(1330f, 166f, 679f, 45f, "0000000000000000000000", "uuwstyuv-tv-su-qtzoryorxptztw_x________y-_uw-suytvzvx_y-__________")),
@@ -442,32 +461,40 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_dice_palace_roulette", new[]
             {
-                Mirror("Background/roulette_bg_background", -732.5f, 739.5f),
-                Mirror("Background/roulette_bg_main_ground", -717.8f, 683.2f),
-                Mirror("Background/roulette_bg_curtains", -694.5f, 692.5f),
-                Mirror("Foreground/roulette_fg_strip_b", None, 210f),
+                Trim("Background/roulette_bg_curtains", -704f, 712f),
+                Aside("Foreground/roulette_fg_strip_b", 1),
+                Aside("Foreground/roulette_fg_strip_a", -1),
+                Move("Background/roulette_bg_background", -732.5f, 739.5f,
+                    new Join(430f, 451.5f, -708f, 48f, "000000000113579BDFHJLNPRTVWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "__________________________________________ssubYbNKND9D747444444444444445GEHYYbrtvz__vwxooplkljhhgeedbbZXXWVVVTSTQQRPOQOOQNOSPQWSUcXb__-__-____________________________________"),
+                    new Join(368f, 451.5f, 554f, 48f, "bbbbbbaYXVTSQPPOMLJHFECA8653100000000000012222222222222222", "___________-sqqgceUOSKEHE8CB48A47A48C5AE8DICGNGMSMRXSWeZeliltrsyxxzzywuvqopolmomntqpwutywvwutrppnllighfeeeeeeeeedeeeefefhfhljlqoqwww_______-__________________________________")),
+                Move("Background/roulette_bg_main_ground", -717.8f, 683.2f,
+                    new Join(1276f, 223f, -710f, 48f, "00000000135467553331111113333", ""),
+                    new Join(1252f, 223f, 572f, 48f, "00000000000000000000000001111", "__________________a74J44I95KEFPMPXUaidoumz_t__w__z___________w__q_sj_kgthgoiimkkmmmnnon")),
+                Move("Background/roulette_bg_curtains", -694.5f, 684f,
+                    new Join(1222f, 333f, -602f, 48f, "5555555555555553200245555555555555545331111", "covYkqVenRZiPWgOTeOTePTeRVfTXgWbjYelZfnZfnWdlVaiTXhUWhVXkWanWerYmxcx_h__l__l__gzwbomXfeUYYUWWWYaZceehjinolpporrsttvuvxww_xz______"),
+                    null),
             } },
             { "scene_level_dice_palace_rabbit", new[]
             {
+                Aside("Level/Foreground/Flowers_1", 1),
                 Move("Level/Background/Background_0", -705.5f, 669.5f,
                     new Join(460f, 354f, -698f, 22f, "2222222222222200001111122221000000000000000000", "__w-vozneyeVxZPwWNwUMwUMwUMxUNxVNyWOyWOyWOxUNwSNwRNwRNwSNxSNxSNwRMuNKqJHnEFlDElDEoFFrIHuKIvKIwJHwJGwJFwIExHEwGDwFDxFDxGDyJEzNHzSL-YQ_gY_qi"),
-                    null),
+                    new Join(1168f, 354f, 626f, 48f, "00133345555656779BA97878998ACEGHJKKKKKKKKKKKKK", "xy_x-_wy_ww_wwyzzx__x__x-_wyyvywuywuzyu--u__u__u__u__u-_u-zt-wr_vq_wp_yo__n__m__k__i__f__d__a__W__T__P__N__M_-L_sI_gFvTDpKBoFCnEEoHHqNNsUW")),
                 Mirror("Level/Background/Fog_1", None, 771f),
                 Move("Level/Background/Cards_3", -629.5f, None,
                     new Join(1256f, 334f, -680f, 48f, "0000000000000000000000000000000000000000000", ""),
                     null),
-                Move("Level/Background/Roses_4", -712.5f, 712.5f,
+                Move("Level/Background/Roses_4", -712.5f, None,
                     new Join(416f, 260.5f, -706f, 21f, "0000000000000000000000000000000000", ""),
                     null),
                 Move("Level/Ground", -709f, 703f,
                     new Join(278f, 193f, -725f, 34f, "00000000000000000000000000", "_________________________________y_y__________________________________________"),
-                    null),
+                    new Join(1180f, 193f, 726f, 3f, "00000000000000000000000000", "")),
                 Move("Level/Background/Banners_5", -727.5f, 713.5f,
                     new Join(904f, 233f, -758f, 48f, "0000000000000000000000000000000", ""),
-                    null),
+                    new Join(650f, 233f, 758f, 48f, "0000000000000000000000000000000", "wtawscxreyrfzri-sk_sn-sozrnxqmwpmvpmuqosrqqtunvyjw_ew_Yu_Uo_Wj_nr-___________________________")),
                 Mirror("Level/Background/Yellow_Spotlight_6", None, 587.5f),
                 Mirror("Level/Background/Blue_Spotlight_7", -593.5f, None),
-                Mirror("Level/Foreground/Flowers_1", None, 249.5f),
                 Mirror("Level/Foreground/Fog_2", -511.5f, None),
             } },
             { "scene_level_flying_genie", new[]
@@ -483,28 +510,42 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_dice_palace_flying_memory", new[]
             {
+                Split("Level/Background/ForegroundPlush", 0f),
                 Mirror("Level/Background/Background", -667.5f, 675.5f),
                 Mirror("Level/Background/Box", -672f, 682f),
                 Mirror("Level/Background/CardFrame", -745f, 729f),
-                Mirror("Level/Background/BackPlush", -720f, 720f),
-                Mirror("Level/Background/MidPlush", -721.5f, 723.5f),
-                Mirror("Level/Background/ForegroundPlush", -692f, 702f),
+                Move("Level/Background/BackPlush", -720f, 720f,
+                    new Join(510f, 158.5f, -579f, 48f, "000000000000000000000", "_____________bkxWfqTeeQdWNcQNbNNcQSgYbonq______________________"),
+                    new Join(614f, 158.5f, 603f, 48f, "777777775553454202222", "____________gdsYZuXXwVVuUUtUTsVTsWWvce_im_ry___________________")),
+                Move("Level/Background/MidPlush", -721.5f, 723.5f,
+                    new Join(932f, 223f, -706f, 48f, "00000000000000000002431000000", "_____________________________________________npsrz_t__t__w____________________yz-ppuhip"),
+                    new Join(582f, 223f, 702f, 48f, "44444444444444444444444324200", "_____________________________________________bdf8COELbJUmOauVj_br_fw_j__j__hz_ew_dt_Zo-")),
             } },
             { "scene_level_dice_palace_eight_ball", new[]
             {
-                Mirror("Level/Background/scaler_bg_background/8ball_bg_background", -664.5f, 650.5f),
-                Mirror("Level/Background/8ball_bg_ball_orange-solid", -65f, None),
-                Mirror("Level/Background/8ball_main", -686.5f, 670.5f),
-                Mirror("Level/Foreground/8ball_fg_cue_green", -542f, None),
+                Aside("Level/Background/8ball_bg_ball_white-blue-stripe", -1),
+                Aside("Level/Background/8ball_bg_ball_purple-solid", 1),
+                Aside("Level/Background/8ball_bg_ball_white-orange-stripe", 1),
+                Aside("Level/Background/8ball_bg_ball_orange-solid", -1),
+                Aside("Level/Foreground/8ball_fg_cue_green", -1),
+                Aside("Level/Foreground/8ball_fg_ball_white-yellow-stripe", 1),
+                Move("Level/Background/scaler_bg_background/8ball_bg_background", -664.5f, 650.5f,
+                    new Join(678f, 400f, -642f, 48f, "DDDDCA9866786422013579BBB9753135766888ACDBDFHJLNOOO", "766AA7DC8FD8HD8JC8LA7N64N44N44N44P44S44W44Z44e44n44v65y76z76u66l58b6BS6EM7IH7MF8OEARECWEFaEJfEMjEOkEPhDOeDNZDMXENWGOWJRVMSSMPNIIGC894444444444444444444A4"),
+                    new Join(564f, 400f, 570f, 48f, "33320013579999BDFHJLNOPNPRRPNLMKIGEDBBBDDFDDB999999", "777777876866866A77B88C99C9AB7994764444444444444444444444444444444444444494AHAIQKOWRTaWWaYZZYbXXbWWZWUWWTUWTTWUUWWWYaXadYceXefWeeUbcRXXOTSLPNIMKFKIEIKDFPD")),
+                Move("Level/Background/8ball_main", -686.5f, 670.5f,
+                    new Join(362f, 87f, -676f, 48f, "000000000000", "somupkwqkxrkxrkztm_wq_-w____________"),
+                    new Join(360f, 87f, 586f, 48f, "557777531000", "ppmqqosspvvsyvw_w-_u__q__n_yl_wh_wl-")),
             } },
             { "scene_level_dice_palace_main", new[]
             {
+                Aside("Level/Foreground/kd_fg_chips_right", 1),
+                Aside("Level/Foreground/kd_fg_chips_left", -1),
                 Move("Level/Background/kd_bg_painting", -678.5f, 658.5f,
                     new Join(220f, 261.5f, -681f, 11f, "1111000000000101100000011111111110", "EEDFFEIHHIIJHINHISIJYLNfORlTWoYcpdgpfjogkogkoglpglqhnsjoulrxnsymrwjnpeghbccZZZZYXZZYaZZbaacbadcbddcedd"),
                     new Join(1176f, 261.5f, 670f, 22f, "0000000011110112222222200000001111", "RTTWWWdddijmlnvkn_gj_eezaYqXUiVQcUPaURbVTeWWhYYlbboeergjwko-nq_os_oszopumoplmnlllllllllmmmmmmnnnnnnooo")),
                 Move("Level/Background/kd_bg_table", -707.5f, 709.5f,
-                    new Join(1190f, 263.5f, -694f, 46f, "4444444200000000000000012444444321", "_______________________-________________________z-_xz-xz-xz-yzzxwwusrolmfdgXXbTUWRTUSUTUVVYXYcacgdhkfm"),
-                    new Join(1240f, 263.5f, 692f, 38f, "1221212222221001222222222222222222", "xxwyxyxwzwwywvxvuvtuttusststttvvuwwwwwwyxx-yy_zz_--__z_-z_-z----z_zx_wuxsorojlkfgkffnhhsmn-st_xz______")),
+                    new Join(216f, 263.5f, -632f, 48f, "02201311113535444688ABB98643246577", "qurpvqjslcofUjaNeWJdUHcUGcVHeWJfZKgcMieOjfQkgTliWnmbopepsjqtkprimnfficZeaWebWfcXheaiedjfekhgljimlknlln"),
+                    new Join(216f, 263.5f, 632f, 48f, "67899975531024668878899BDFHIKLLLLL", "v-zoyvftoWohOjcJeWGdVFcUFbUHcVKdWNeYPgbSjeVlhXnkbooeoofoohoohmngklfgiedgdafcYfbXfcYgdaheekjhoolrrotvqv")),
                 Stretch("Level/Foreground/kd_vignette", -840.5f, 840.5f),
             } },
             { "scene_level_devil", new[]
@@ -623,8 +664,12 @@ namespace CupheadUnlockFPS
                 Move("Cutscene/Screen 4", -728f, 728f,
                     new Join(318f, 377f, -656f, 5f, "0013353555555555555555543332333343422112333111111", ""),
                     new Join(258f, 377f, 642f, 5f, "KKIGECA8642013579BB99788ABA8642013579BACEGGIKMNNN", "")),
-                Mirror("Cutscene/Screen 5", -728f, 728f),
-                Mirror("Cutscene/Screen 6", -728f, 728f),
+                Move("Cutscene/Screen 5", -728f, 728f,
+                    new Join(1164f, 377f, -608f, 48f, "777777779BDFHJIGFDBBBB997531122100113211122221111", "___xxxxxxxxyyyyyyyzyzzzzzyzzyyzxxzxxzwwywwxwvwuuusssrrrppqpppppqrrrtuuwwwyyyz-zzzzyzzyyzxxzxxzxxzxwzxwyxwxwvwwswwrvwquwqswrswutywu-zw__y__z__-__zzz"),
+                    new Join(1176f, 377f, 522f, 48f, "PPPPPPNMKIGECA864201335779BDFFFECBDFEEDDFFFFGHHHH", "___z-zzzzzzzzzzzzzzzyzzzz_--_________________________________________________________________________________________________________________-zy--z")),
+                Move("Cutscene/Screen 6", -728f, 728f,
+                    new Join(1164f, 377f, -608f, 48f, "777777779BDFHJIGFDBBBB997531122100113211122221111", "___xxxxxxxxyyyyyyyzyzzzzzyzzyyzxxzxxzwwywwxwvwuuusssrrrppqpppppqrrrtuuwwwyyyz-zzzzyzzyyzxxzxxzxxzxwzxwyxwxwvwwswwrvwquwqswrswutywu-zw__y__z__-__zzz"),
+                    new Join(1176f, 377f, 522f, 48f, "PPPPPPNMKIGECA864201335779BDFFFECBDFEEDDFFFFGHHHH", "___z-zzzzzzzzzzzzzzzyzzzz_--_________________________________________________________________________________________________________________-zy--z")),
             } },
             { "scene_cutscene_world3", new[]
             {
@@ -636,11 +681,13 @@ namespace CupheadUnlockFPS
                     new Join(1224f, 377f, -696f, 5f, "EDB975423210132000001112333333445779BDFHJJ", ""),
                     new Join(268f, 377f, 640f, 5f, "LLJHHFEFFDCEGHHHJJJJJHFHFGFFFFHFDB99755310", "")),
                 Mirror("Cutscene/Screen 2/BG/W2_Defeat_Shot1_Background_Coins", -691f, None),
-                Mirror("Cutscene/Screen 3", -728f, 728f),
+                Move("Cutscene/Screen 3", -728f, 728f,
+                    new Join(838f, 364f, -700f, 48f, "ZZXXWVVWYXVVTSQONLJHFDB9864322100134689BBDFH", "ecajebrjd_si_-q__w_vwpkpfciaWbXUWYTVbVVgYWodYwhY_kX_lU_kR_jN_hL_eIzcGwYEsVDpQBnM9mJ8nG8oE8oE8oC7oB7oA6o86n85o74o64pA8qGFqPOpXXoeelgg"),
+                    new Join(698f, 364f, 492f, 48f, "BA9757997532024679BDFFHJKLNPRTVXXVXXZbcbaZbc", "kjipomwur_-w__wywqqoikgcfcXeZWeYZhadkeimhmnjomjmjgjeefbbeZZeYafYagXagWYeTWbRUZQTZQTZRUbRVcSVcRVbQTZNQWLNUJMRHKOGJNGINHKNKMONPRSUVXYZ")),
                 Mirror("Cutscene/Screen 3/BG/W2_Defeat_Shot2_Chair", -728f, None),
                 Move("Cutscene/Screen 4", -728f, 728f,
-                    new Join(1332f, 332f, -684f, 48f, "11000245556653222111110000011111111133311100", "vvuwvswvqwvowvowwqwxtxzwy-xy-wyztyxpyvmxshwpevnbtlatlatmcunevohvpjvqmvrnvrourotqosposporpprpqrpqrpqropqoopoooomoomoomoonppoqrqsssttt"),
-                    new Join(1322f, 332f, 670f, 48f, "43235766565310013553233311344444455653334554", "ttuttwsuytw_tx_sy_ry_px_pw_px_ry_tz_u__w__w__w__w-_uy_tw_su_stzrsxrswrswrswsswsswssxssxsrysqyspzsozsoztoztpyupxuqwurvusuutuuttuttutt")),
+                    new Join(1176f, 332f, -606f, 48f, "33356777656875435553468997543231001113564432", "xxwxxwxxwxwvxwtxwsyxtzzv--x__z__-______________-__x__w__w__w__x__z___________-__-__z-_z-_--__-__z__z-_y--yzzxyxwxwwwvwwtwvtwvtwwvwww"),
+                    new Join(1176f, 332f, 576f, 48f, "97535777777575333331356887554322023312453567", "wwxwxywx_wz_x__y__z__y__y__xz_wx_ww_wv_vv_uv_vv_vw_vw_vx_vx_vw_vw_vw_vw_vw_wx_wx_wy_xy_xz_yz_yz_yz_yz_yz_zz_z-_-__-_____-__z__yz_xyz")),
             } },
             { "scene_level_flying_cowboy", new Layer[0] },
             { "scene_level_airplane", new[]
@@ -650,10 +697,12 @@ namespace CupheadUnlockFPS
                     new Join(842f, 490.2f, 817f, 48f, "111222222222222222222222111111100000112222222222222222222245555", "swwswwswwswwrwwrwwswwswwswwswwtwwtwwtwwuwwuwwuwwuwwuwwvxwvxwvxxwxxwyxxyxyyyyzyyzyyyyxyywyywyxvxxtxxswxqwwowwowwmvwlvwjuviuvhtugsufstfrterseqsepsdprdordordoqdoqeoqeoreorfprhpripsjqslqslrtmrt")),
                 Move("Level/BG/Hills", -771.3f, 863.5f,
                     new Join(1314f, 47.6f, -764f, 35f, "111000011333333333333333333333333333333333333", ""),
-                    null),
+                    new Join(202f, 47.6f, 864f, 5f, "222100000000000000000000000000000000000000000", "")),
             } },
             { "scene_level_rum_runners", new[]
             {
+                Aside("Level/FG/FG_right_bottles", 1),
+                Aside("Level/FG/FG_left_crate", -1),
                 Mirror("Level/BG/back_cave_wall_0", -1006f, 1006f),
                 Move("Level/BG/far_city2_2", -824f, None,
                     new Join(258f, 497f, -836f, 48f, "7777777777777533234555443332000", "fqqdppcopaopYopWoqVprTprRorNnqIloEimAfj6dg4be4Ze4Ze4ae5cg9ehEfjKjmRnoZqsjuwuxy_______________"),
@@ -690,12 +739,12 @@ namespace CupheadUnlockFPS
                 Move("Level/MG/lower_front_vines_FG", -863f, 892f,
                     new Join(1270f, -349f, -833f, 48f, "00000000000", "___yyx______yz_ww_rsyoowlmuijsffq"),
                     new Join(504f, -349f, 866f, 48f, "77777753100", "XXeXXeYYeZafbbgcchiin____________")),
-                Mirror("Level/FG/FG_right_bottles", None, 801f),
-                Mirror("Level/FG/FG_left_crate", -868f, None),
                 Mirror("Level/FG/FG_top_ropes", -821f, 818f),
             } },
             { "scene_level_old_man", new[]
             {
+                Aside("BG/Foreground/Rock_20", 1),
+                Aside("BG/Foreground/Tree_25", 1),
                 Move("BG/Far/Sky_0", -1086f, 1088f,
                     new Join(758f, 211.5f, -1079f, 30f, "2222222212222222111111110000", "________-_____________z_-x-wvxtuwqtwptwqvxrwytwyvxywxyyyy-zz_zz_zz_zz_---------_____"),
                     new Join(466f, 211.5f, 957f, 48f, "32222222468AA998655555431100", "rw_rx_sx_tx_vx_ww-vwztvypuxotxmsxmtxmuynvyowzqwztxzwy-xz-z----_-__-__-__--_---z--yzz")),
@@ -784,7 +833,9 @@ namespace CupheadUnlockFPS
                     new Join(654f, 352f, -603f, 48f, "AAAAAAAA9755575331023356655555555", "pu_qu_ru_su_tv_uv_vv-uu-tuzsuzruzquzpuzqvzrw-tw-vw_ww_xw_xw_yw_yw_xv_wv_uu_st-qszpryoryoryorxory___"),
                     null),
                 Mirror("Cutscene/ScreensHolder/Screen 3/BG_B/cutscene_intro_s2_clouds", -638.5f, None),
-                Mirror("Cutscene/ScreensHolder/Screen 3/BG_B/cutscene_intro_s2_mid", -638.5f, 638.5f),
+                Move("Cutscene/ScreensHolder/Screen 3/BG_B/cutscene_intro_s2_mid", -638.5f, 638.5f,
+                    new Join(602f, 314f, -535f, 5f, "BBBBBBBBBBBBBBBBBBBBBA86423310002446755", ""),
+                    null),
                 Move("Cutscene/ScreensHolder/Screen 2/BG/cutscene_intro_s2_sky", -638.5f, 638.5f,
                     new Join(654f, 352f, -603f, 48f, "AAAAAAAA9755575331023356655555555", "pu_qu_ru_su_tv_uv_vv-uu-tuzsuzruzquzpuzqvzrw-tw-vw_ww_xw_xw_yw_yw_xv_wv_uu_st-qszpryoryoryorxory___"),
                     null),
@@ -811,7 +862,9 @@ namespace CupheadUnlockFPS
                 Move("Cutscene/ScreensHolder/Screen 6/BG/cutscene_intro_s6_bck", -638.5f, 638.5f,
                     new Join(628f, 284f, -634f, 5f, "DB9B988ABA864432320001357531357799AA", ""),
                     new Join(590f, 284f, 555f, 5f, "IHHIIHHGIGGFHGFEECDEDB97655335575310", "")),
-                Mirror("Cutscene/ScreensHolder/Screen 2/BG/cutscene_intro_s2_mid", -638.5f, 638.5f),
+                Move("Cutscene/ScreensHolder/Screen 2/BG/cutscene_intro_s2_mid", -638.5f, 638.5f,
+                    new Join(602f, 314f, -535f, 5f, "BBBBBBBBBBBBBBBBBBBBBA86423310002446755", ""),
+                    null),
                 Move("Cutscene/ScreensHolder/Screen 3/BG_A/cutscene_intro_s3_fg", -638.5f, 638.5f,
                     new Join(444f, 352f, -613f, 48f, "111111111111111111111111124679BDDDDBA87531000", "________________________________________________________________________z__z__y__z__-_______________yy_us_tp_tq_vtzvuxvtxutywu-xw______"),
                     null),
@@ -843,16 +896,24 @@ namespace CupheadUnlockFPS
             { "scene_cutscene_dlc_saltbaker_prebattle", new[]
             {
                 Move("Cutscene/Screen 1/BG/Background", -658.5f, 658.5f,
-                    new Join(598f, 336f, -654f, 5f, "RRRRRRPRRRRRQOOONMKIIGECBB997542000000000", ""),
-                    new Join(490f, 336f, 572f, 5f, "11000244456444454421000000000000000246644", "")),
+                    new Join(418f, 336f, -565f, 48f, "55555544444443202200113564577545555333333", "IIJHIKGHLEGNAER4BU45T44N44I44I47O4FZ9PoGZ_Nh_Qk_Rj_Sg_Te_Ud_Vc_Wd_Wd-WdxWcwWbtVYqUWoSTjQPePNZNKTNHNNGJNFGNFHOIJQMNUQRXWWaZZ"),
+                    new Join(416f, 336f, 533f, 48f, "DDDDDDEFDCBBB986422100023456579B99BDDCA86", "UTSUQPTONTMLTJHRFEOCANBANEERJHWNMZROYROWONTNMRNLTONWROdWRlcWvle_vq_________ztxqlojefgcbebZdZXdZXeYWgZWldXphbsmhupnvsrwuuzxx")),
                 Move("Cutscene/Screen 1/BG/ForegroundRight", None, 658.5f,
                     null,
                     new Join(298f, 148f, 572f, 5f, "0000000000000013577579BDB9777", "")),
                 Mirror("Cutscene/Screen 1/BG/ForegroundLeft", -658.5f, None),
-                Mirror("Cutscene/Screen 1/BG/Closeup", -638.5f, 638.5f),
+                Move("Cutscene/Screen 1/BG/Closeup", -638.5f, 638.5f,
+                    new Join(914f, 352f, -613f, 48f, "1111100000000000024577779A8AAACECDBBB9BDFHHHF", "4Ja5Ng9ToEb_Ll_Rv_W__c__e__d__Wy_NhwFVeCPWCNVDOWEQbDPdAMd8Jb6GY7EWBEVFEUMEVQEVRFVRHWRLZRPdVWhXblaepciudkyck_cn_do_ft_hv_gu_eq_co_co_eq_"),
+                    new Join(1040f, 352f, 543f, 48f, "202457997555689BDDDB9799BDFHJLJJLJHFDDB975332", "_tU_rT_pS_oR_mP_iN_eK_bH-aH-aI_dL_fN_iQ_kS_lT_mU_nU_oV_nV_mU_lT_jSxjRohQhfOdeNdeNeeMgdLjcLjaJhYIeWGbTEaTEeWIoeQyoa_vi_xm_xn_wl_ti_qf_oe")),
             } },
             { "scene_level_saltbaker", new[]
             {
+                Split("BackgroundPhase1and2/MidSideTables", 0f),
+                Split("BackgroundPhase1and2/MidSideTables/TrappedCharacterPhaseOne", 0f),
+                Aside("BackgroundPhase1and2/03-sb_ph1_ph2_fg_objects_left", -1),
+                Aside("BackgroundPhase1and2/03-sb_ph1_ph2_fg_objects_right", 1),
+                Aside("BackgroundPhase3/FGSaltRight/FGSaltRightSprite", 1),
+                Aside("BackgroundPhase3/FGSaltLeft/FGSaltLeftSprite", -1),
                 Move("BackgroundPhase3/SkyBack", -794.7f, 794.7f,
                     new Join(330f, 197.9f, -792f, 8f, "00000000000000000000000000", ""),
                     new Join(330f, 197.9f, 792f, 8f, "00000000000000000000000000", "")),
@@ -875,9 +936,6 @@ namespace CupheadUnlockFPS
                 Move("BackgroundPhase1and2/Middle/09-sb_ph1_ph2_bg_main_transition_area_high", -844.5f, 854.5f,
                     new Join(336f, 345.9f, -834f, 48f, "0000000000023355677777777777755321111133333555", "____________ustXTUTNOOJLMGIKEHIEFGCEFBEEBDEBDFBEGCEJDEOEEVHEdLFjNFlNFiMEdJDWGCSFDOHHNKOLNWKQcJRfJRgIRgHQgGQgFQgFQhFQhEPhEPgEOfENeENeENdENc"),
                     new Join(1430f, 345.9f, 818f, 48f, "3311113333455555422222222224555555531102244444", "voovoovoowopxqqzrs_tv_vw_vw_uwzstwpqunorlmpjlpikoikohjngilegkeejdejefjeigfmbfoWesWevagwmo-_-_________-_wtxonpijlfhiehieiifjigljinjjojkpjkq")),
-                Move("BackgroundPhase1and2/MidSideTables", -854.5f, 854.5f,
-                    null,
-                    new Join(1326f, 278.7f, 828f, 48f, "222222222222222222222200222222222222", "_______________WaeUZdWekVeoSeuNbyESv6Jj4CX48O46L47L47L49M4EP6LVEVcNekUnrZtwbwyZvxVotOgnJZhIXfIWfKYgLZhMaiNbi")),
                 Move("BackgroundPhase1and2/FarBack/06-sb_ph1_ph2_bg_broken_upper_floor", -854.5f, 854.5f,
                     new Join(310f, 347.1f, -812f, 48f, "000000000000000000000000000000000000000000000", "____________________________________________________________________________________XYa47B44744947B6BEBFIFJMMOQSUVYZZnon_______________"),
                     new Join(454f, 347.1f, 822f, 48f, "000000000000000000000000000000000000000000000", "")),
@@ -899,10 +957,6 @@ namespace CupheadUnlockFPS
                 Move("BackgroundPhase3/main-bg/main_ground_light_rim", -815.7f, 814.5f,
                     new Join(1584f, -210.8f, -804f, 30f, "00000000", "______yyy_____-______---"),
                     new Join(1586f, -210.8f, 805f, 30f, "00000000", "___xyy__________________")),
-                Mirror("BackgroundPhase1and2/03-sb_ph1_ph2_fg_objects_left", -95.3f, None),
-                Mirror("BackgroundPhase1and2/03-sb_ph1_ph2_fg_objects_right", None, 180.9f),
-                Mirror("BackgroundPhase3/FGSaltRight/FGSaltRightSprite", None, 312.6f),
-                Mirror("BackgroundPhase3/FGSaltLeft/FGSaltLeftSprite", -306.6f, None),
             } },
             { "scene_level_chalice_tutorial", new[]
             {
@@ -957,12 +1011,17 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_chess_knight", new[]
             {
+                Aside("Level/BG/ForegroundRight", 1),
+                Aside("Level/BG/ForegroundLeft", -1),
+                Aside("Level/BG/ForegroundRight/VFXCandelabraTopCandle", 1),
                 Mirror("Level/BG/Outside", -683.5f, 681.5f),
                 Mirror("Level/BG/WindowGlares", -708.5f, 701.5f),
                 Mirror("Level/BG/Main", -677f, 677f),
             } },
             { "scene_level_chess_pawn", new[]
             {
+                Aside("BG/ForegroundBox", -1),
+                Aside("BG/ForegroundStack", 1),
                 Mirror("BG/Main", -797.4f, 789.4f),
                 Move("BG/MainTopper", -801.4f, 803.4f,
                     new Join(1590f, 508f, -810f, 40f, "00000000000000000000000000000000000000000000000000000000000000000", "____________-zyxtnytkzul-vl_wn_xo_yq_-s__u__w__y__-________________________________________________________________________________________________________________________________________________"),
@@ -973,7 +1032,9 @@ namespace CupheadUnlockFPS
                 Move("Level/BG/FarWalls", -819.1f, 817.1f,
                     new Join(562f, 238.6f, -813f, 30f, "0000000000000000000000233333333", "_________________________________x__uvxrstrqrqqrrqsrqsqqsqqsrqttsvvvxxx-zz_--_zz_yy-wwzwvxvuw"),
                     new Join(1580f, 238.6f, 805f, 30f, "0000000000000000022100122222133", "RVYVXbWZdXZcXZcXYbXYcYZdYaeZbeZbeYadXXaWWXWWWYXXcbcggillooosoquoptnosmornoqnorooroospptqqursv")),
-                Mirror("Level/BG/FarPile", -955.2f, 955.2f),
+                Move("Level/BG/FarPile", -955.2f, 955.2f,
+                    new Join(400f, 217.6f, -847f, 48f, "0000000000000000001135799BABB", "_______________________________oi_iW_gW_gW_oe______________z__s__nz_hwwcvrZtoWsnWrmWrmW"),
+                    null),
                 Move("Level/BG/NearPile", -828.5f, 804.5f,
                     new Join(1486f, 169.6f, -826f, 48f, "00000111245555553100000", "_______________qnysp_vs_wu_yw_zy_-y__x_-wwysnwpfvobvocvoevogvpjwrmwso"),
                     new Join(1414f, 169.6f, 816f, 48f, "33333333333333310233333", "________________________yumjZKmdOneRogToiWojXojYolapncrpfutjwwmyxo-yp")),
@@ -989,22 +1050,23 @@ namespace CupheadUnlockFPS
             } },
             { "scene_level_chess_rook", new[]
             {
+                Aside("BG/ForegroundChain", -1),
                 Mirror("BG/BackCellLeft", -834.8f, None),
                 Move("BG/Main", -843.6f, 823.4f,
                     new Join(1580f, 465.5f, -830f, 48f, "000000000013555555553111133100000000000000000000001355555555", "______________w_zszuptqoonnjjlefjbdhYbgWZfTXfOVeJPaDJV6EP4AM49M4AN4BQ4CS4CS4CT4DU4EW4EW5FY5FY5FX6EW6EU6ET5DS6DQ6DP7CN9CNACLACKBCJDELHIPPQXZaiijqnotonrmknkhikggniirmlwrpzus_vs_up-sm"),
-                    new Join(852f, 465.5f, 806f, 34f, "000000000000000122233333333332210000232232233323333333333333", "__u__w_______________________________________xwwppqkmniikgghfeefeefeegfggghefgddeaacYZbYZbYadZcfaeibelcgodhqdisejvejwdivbgrZdmXbjXahZcieglmmnyuo__o__q__w______________w__o__h__e__d")),
+                    new Join(200f, 465.5f, 807f, 48f, "000000000000000000000000000000000000000000000000000000000000", "______________________________________________________________________________________________________________________________________-__-________________________________w__r__o_zm")),
                 Move("BG/Foreground", -893.4f, 880.4f,
                     new Join(594f, -38.8f, -877f, 48f, "00000000000000000000000000000000", ""),
                     new Join(562f, -38.8f, 814f, 48f, "00000000000000000000122100000000", "_____________________________________________kgcWTNTOJWNHbKEhJEnE9p94q44q44o44k44e44Y44S44O44M44")),
             } },
             { "scene_level_chess_bishop", new[]
             {
+                Aside("BG/ForegroundRight", 1),
+                Aside("BG/ForegroundLeft", -1),
                 Mirror("BG/BackFurther", -810.3f, 807.9f),
                 Mirror("BG/Main", -840.8f, 843.3f),
                 Mirror("BG/MainTop", -838.4f, 842.8f),
                 Mirror("BG/Foreground", -842.5f, 808.5f),
-                Mirror("BG/ForegroundRight", None, 52.7f),
-                Mirror("BG/ForegroundLeft", -312.3f, None),
             } },
             { "scene_level_chess_castle", new[]
             {
