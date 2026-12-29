@@ -39,6 +39,44 @@ public class Level : MonoBehaviour
     public static Level Current { get { throw null; } }
     public int Left { get { throw null; } }
     public int Right { get { throw null; } }
+    public bool Started { get { throw null; } }
+    public bool Ending { get { throw null; } }
+}
+
+public enum PlayerId { PlayerOne, PlayerTwo }
+
+public static class PlayerManager
+{
+    public static AbstractPlayerController GetPlayer(PlayerId id) { throw null; }
+}
+
+public abstract class AbstractPlayerController : MonoBehaviour
+{
+    public bool IsDead { get { throw null; } }
+    public virtual Vector3 center { get { throw null; } }
+}
+
+public class DamageDealer
+{
+    public class DamageTypesManager
+    {
+        public DamageTypesManager OnlyPlayer() { throw null; }
+    }
+}
+
+public abstract class AbstractProjectile : MonoBehaviour
+{
+    public class CollisionProperties
+    {
+        public void OnlyPlayer() { }
+    }
+    public DamageDealer.DamageTypesManager DamagesType;
+    public CollisionProperties CollisionDeath;
+}
+
+public class BasicProjectile : AbstractProjectile
+{
+    public virtual BasicProjectile Create(Vector2 position, float rotation, float speed) { throw null; }
 }
 
 public class ScrollingSprite : MonoBehaviour

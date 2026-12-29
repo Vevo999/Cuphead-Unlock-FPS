@@ -20,6 +20,7 @@ namespace UnityEngine
         public string name { get { throw null; } set { } }
         public static void Destroy(Object obj) { throw null; }
         public int GetInstanceID() { throw null; }
+        public static Object[] FindObjectsOfType(System.Type type) { throw null; }
         public static void DontDestroyOnLoad(Object target) { throw null; }
         public static bool operator ==(Object x, Object y) { throw null; }
         public static bool operator !=(Object x, Object y) { throw null; }
@@ -106,6 +107,11 @@ namespace UnityEngine
         public Texture2D(int width, int height) { }
         public void SetPixel(int x, int y, Color color) { }
         public void Apply() { }
+    }
+
+    public sealed class Resources
+    {
+        public static Object[] FindObjectsOfTypeAll(System.Type type) { throw null; }
     }
 
     public struct Vector2

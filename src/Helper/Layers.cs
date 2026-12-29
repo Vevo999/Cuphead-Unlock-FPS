@@ -20,6 +20,8 @@ namespace CupheadUnlockFPS
         {
             public Mesh mesh;
             public Color[] colors;
+            /// For a joined part: its own colour and softness at each point.
+            public Color[] shades;
         }
 
         private class Copy
@@ -35,6 +37,8 @@ namespace CupheadUnlockFPS
             public bool stretch;
             /// Only a thin strip at the line, drawn out to the side (Bodies.cs).
             public bool strip;
+            /// Another part of the drawing instead of a reflection (Joins.cs).
+            public Join join;
             // A tile: how far from its source, along the scrolling root.
             public Transform root;
             public float shift;
@@ -175,16 +179,17 @@ namespace CupheadUnlockFPS
 
         private static void AddEnds(SpriteRenderer r, Layer layer)
         {
-            if (!float.IsNaN(layer.left)) AddEnd(r, layer.left, -1, layer.stretch);
-            if (!float.IsNaN(layer.right)) AddEnd(r, layer.right, 1, layer.stretch);
+            if (!float.IsNaN(layer.left)) AddEnd(r, layer.left, -1, layer.stretch, layer.leftJoin);
+            if (!float.IsNaN(layer.right)) AddEnd(r, layer.right, 1, layer.stretch, layer.rightJoin);
         }
 
-        private static void AddEnd(SpriteRenderer source, float line, int side, bool stretch)
+        private static void AddEnd(SpriteRenderer source, float line, int side, bool stretch, Join join)
         {
             Copy copy = Add(source);
             copy.line = line;
             copy.side = side;
             copy.stretch = stretch;
+            copy.join = join;
         }
 
         private static Copy Add(SpriteRenderer source)
@@ -316,7 +321,10 @@ namespace CupheadUnlockFPS
             {
                 copy.color = color;
                 Color[] colors = copy.shape.colors;
-                for (int i = 0; i < colors.Length; i++) colors[i] = color;
+                Color[] shades = copy.shape.shades;
+                for (int i = 0; i < colors.Length; i++)
+                    colors[i] = shades == null ? color
+                        : new Color(color.r * shades[i].r, color.g * shades[i].g, color.b * shades[i].b, color.a * shades[i].a);
                 copy.shape.mesh.colors = colors;
             }
             Material material = source.sharedMaterial;
@@ -337,6 +345,7 @@ namespace CupheadUnlockFPS
             List<Vector3> vertices = new List<Vector3>(points.Length);
             List<Vector2> uv = new List<Vector2>(points.Length);
             List<int> triangles = new List<int>(corners.Length);
+            List<Color> shades = null;
             if (copy.side == 0)
             {
                 for (int i = 0; i < points.Length; i++)
@@ -345,6 +354,11 @@ namespace CupheadUnlockFPS
                     uv.Add(uvs[i]);
                 }
                 for (int i = 0; i < corners.Length; i++) triangles.Add(corners[i]);
+            }
+            else if (copy.join != null)
+            {
+                shades = new List<Color>();
+                PutJoin(copy.join, copy.side, points, uvs, corners, vertices, uv, triangles, shades);
             }
             else if (copy.strip)
             {
@@ -385,6 +399,7 @@ namespace CupheadUnlockFPS
             shape.mesh.triangles = triangles.ToArray();
             shape.mesh.RecalculateBounds();
             shape.colors = new Color[vertices.Count];
+            if (shades != null) shape.shades = shades.ToArray();
             return shape;
         }
 

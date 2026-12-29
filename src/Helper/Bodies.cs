@@ -135,8 +135,8 @@ namespace CupheadUnlockFPS
                 stripPoints.Add(points[corners[first + k]]);
                 stripUvs.Add(uvs[corners[first + k]]);
             }
-            ClipStrip(copy.line, copy.side);
-            ClipStrip(copy.line + Strip * copy.side, -copy.side);
+            Clip(copy.side, 0f, copy.line * copy.side);
+            Clip(-copy.side, 0f, -copy.line * copy.side - Strip);
             int start = vertices.Count;
             for (int k = 0; k < stripPoints.Count; k++)
             {
@@ -155,7 +155,8 @@ namespace CupheadUnlockFPS
         private static List<Vector2> stripPoints = new List<Vector2>(8), stripUvs = new List<Vector2>(8);
         private static List<Vector2> sparePoints = new List<Vector2>(8), spareUvs = new List<Vector2>(8);
 
-        private static void ClipStrip(float line, int keep)
+        /// Cuts the shape at a line and keeps the side where x * across + y * down is at least the given number.
+        private static void Clip(float across, float down, float least)
         {
             sparePoints.Clear();
             spareUvs.Clear();
@@ -163,7 +164,7 @@ namespace CupheadUnlockFPS
             {
                 Vector2 a = stripPoints[k], b = stripPoints[(k + 1) % stripPoints.Count];
                 Vector2 ua = stripUvs[k], ub = stripUvs[(k + 1) % stripPoints.Count];
-                float insideA = (a.x - line) * keep, insideB = (b.x - line) * keep;
+                float insideA = a.x * across + a.y * down - least, insideB = b.x * across + b.y * down - least;
                 if (insideA >= 0f)
                 {
                     sparePoints.Add(a);

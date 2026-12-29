@@ -21,13 +21,14 @@ namespace CupheadUnlockFPS
             // The boss stands on the right and everything it does travels to the left.
             { "scene_level_pirate", Sides.Left },
             { "scene_level_baroness", Sides.Left },
-            { "scene_level_flying_bird", Sides.Left },
-            { "scene_level_flying_blimp", Sides.Left },
-            { "scene_level_flying_mermaid", Sides.Left },
-            { "scene_level_flying_cowboy", Sides.Left },
-            { "scene_level_flying_genie", Sides.Left },
-            { "scene_level_robot", Sides.Left },
-            { "scene_level_dice_palace_flying_horse", Sides.Left },
+            // In the air there is room behind the boss too, and it shoots back at whoever stays there (Behind.cs).
+            { "scene_level_flying_bird", Sides.Both },
+            { "scene_level_flying_blimp", Sides.Both },
+            { "scene_level_flying_mermaid", Sides.Both },
+            { "scene_level_flying_cowboy", Sides.Both },
+            { "scene_level_flying_genie", Sides.Both },
+            { "scene_level_robot", Sides.Both },
+            { "scene_level_dice_palace_flying_horse", Sides.Both },
             // The boss, or its attacks, cross the whole stage both ways.
             { "scene_level_slime", Sides.Both },
             { "scene_level_dice_palace_chips", Sides.Both },

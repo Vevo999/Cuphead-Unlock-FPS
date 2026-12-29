@@ -123,6 +123,7 @@ namespace CupheadUnlockFPS
             string scene = camera == null ? null : camera.gameObject.scene.name;
             ResetBodies(scene);
             ResetWalls(scene);
+            ResetBehind(scene);
             ResetBackdrop(scene);
             if (camera == null) return;
             scenes.TryGetValue(scene, out limits);
@@ -197,6 +198,7 @@ namespace CupheadUnlockFPS
             else if (ReferenceEquals(camera, current))
             {
                 UpdateWalls(current as CupheadLevelCamera);
+                UpdateBehind();
                 FindBodies(current);
                 UpdateBackdrop(current);
                 if (layers != null) UpdateLayers(current);
