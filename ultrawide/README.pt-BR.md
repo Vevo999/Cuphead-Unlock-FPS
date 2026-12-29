@@ -6,7 +6,7 @@
 
 A edição ultrawide do Cuphead Unlock FPS. Ela preenche as laterais das telas 21:9 e 32:9 em todas as fases e cenas de história, sem esticar nem cortar o jogo, e inclui tudo o que a [versão só FPS](../README.pt-BR.md) faz.
 
-> **Estado (versão 1.9.0):** ainda não foi confirmada com o jogo rodando. A instalação foi testada com o arquivo real do jogo, e a imagem foi conferida em montagens feitas com o cenário do jogo, quase sempre em 3440x1440. Se algo ficar estranho, [abra uma issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) com o nome da fase e a sua resolução.
+> **Estado (versão 1.10.0):** ainda não foi confirmada com o jogo rodando. A instalação foi testada com o arquivo real do jogo, e a imagem foi conferida em montagens feitas com o cenário do jogo, quase sempre em 3440x1440. Se algo ficar estranho, [abra uma issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) com o nome da fase e a sua resolução.
 
 ## Qual versão usar?
 
@@ -29,6 +29,8 @@ Cada desenho da fase, como o céu, as árvores ou o chão, é continuado separad
 2. **O mesmo desenho continua.** Onde a arte acaba, outra parte do mesmo desenho a continua, sem espelhar, com uma emenda suave e sinuosa. Fundos em movimento ganham mais pedaços verdadeiros e continuam correndo no sentido certo.
 3. **Espelho.** Onde não foi encontrada uma boa emenda, aquele desenho continua refletido. Os dois lados do encontro são iguais, então não aparece uma linha.
 
+O que emoldura a imagem, como as flores da frente ou uma mesa cortada pela borda, vai para a borda nova em vez de aparecer repetido.
+
 Jogadores, tiros e vida nunca são duplicados. Chefes que a imagem original corta na borda, como o castelo da Baronesa, continuam com algo do próprio corpo, em vez de terminar em um buraco preto.
 
 ### Fase a fase
@@ -36,7 +38,7 @@ Jogadores, tiros e vida nunca são duplicados. Chefes que a imagem original cort
 | Laterais | Onde |
 | --- | --- |
 | Cenário sobrando e desenhos que continuam, com espelho só em algumas partes | Todas as fases de chefe, os mausoléus, os tutoriais a pé e o castelo do Rei dos Jogos, menos as da próxima linha |
-| Quase tudo em espelho | Sally Stageplay, Pirouletta, Mr. Chimes, Mangosteen, Chips Bettigan, o Cavaleiro e o Bispo |
+| Quase tudo em espelho, porque a sala é simétrica | Sally Stageplay, o Cavaleiro, os Peões e o Bispo |
 | Cenário extra do próprio jogo, e espelho se ele acabar | As seis fases de correr e atirar |
 | Cenário extra do próprio jogo | Os mapas das Ilhas Tinteiro 1 a 3 e da DLC |
 | Laterais preenchidas, com as faixas pretas originais em cima e embaixo nas cenas que as têm | Cenas de história: o livro da abertura e do final, o Rei Dado, o Diabo, o Vovô Chaleira, o cofre, as cenas da DLC e os créditos |
@@ -114,7 +116,7 @@ dotnet build src/Installer -c Release -f net472 -p:Ultrawide=true
 dotnet publish src/Installer -c Release -f net8.0 -p:Ultrawide=true
 ```
 
-Em `src/Helper`: `Wide.cs` abre a câmera, `Layers.cs` e `LayerTable.cs` continuam cada desenho, `Bodies.cs` continua os chefes, `Walls.cs`, `Behind.cs` e `Edges.cs` mantêm as lutas equilibradas, `Cutscenes.cs` preenche as cenas de história e `SideScenery.cs` as fases de correr e atirar.
+Em `src/Helper`: `Wide.cs` abre a câmera, `Layers.cs` e `LayerTable.cs` continuam cada desenho, `Aside.cs` leva para a borda os que emolduram a imagem, `Bodies.cs` continua os chefes, `Walls.cs`, `Behind.cs` e `Edges.cs` mantêm as lutas equilibradas, `Cutscenes.cs` preenche as cenas de história e `SideScenery.cs` as fases de correr e atirar.
 
 ## Créditos
 

@@ -6,7 +6,7 @@
 
 The ultrawide edition of Cuphead Unlock FPS. It fills the sides of 21:9 and 32:9 screens in every stage and story scene, without stretching or cropping the game, and includes everything the [FPS-only version](../README.md) does.
 
-> **Status (version 1.9.0):** not confirmed in the running game yet. The installation was tested with the real game file, and the picture was checked in simulated images made with the game's scenery, mostly at 3440x1440. If something looks wrong, [open an issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) with the stage name and your resolution.
+> **Status (version 1.10.0):** not confirmed in the running game yet. The installation was tested with the real game file, and the picture was checked in simulated images made with the game's scenery, mostly at 3440x1440. If something looks wrong, [open an issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) with the stage name and your resolution.
 
 ## Which version should I use?
 
@@ -29,6 +29,8 @@ Each drawing of a stage, such as the sky, the trees or the floor, is continued o
 2. **The same drawing goes on.** Where the art ends, another part of the same drawing continues it, not mirrored, over a soft winding seam. Scrolling backgrounds get more real pieces and keep moving in the right direction.
 3. **Mirror image.** Where no good seam was found, that drawing continues reflected. Both sides of the join are the same, so there is no visible line.
 
+Things that frame the picture, such as the flowers in front or a table cut by the edge, move out to the new edge instead of being repeated.
+
 Players, shots and health are never duplicated. Bosses that the original picture cuts at the edge, such as the Baroness's castle, continue with something from their own body instead of ending in a black hole.
 
 ### Stage by stage
@@ -36,7 +38,7 @@ Players, shots and health are never duplicated. Bosses that the original picture
 | Sides | Where |
 | --- | --- |
 | Extra scenery and drawings that go on, with a mirror image only in some parts | All boss stages, the mausoleums, the tutorials on foot and the King of Games' castle, except the ones in the next row |
-| Mostly mirror image | Sally Stageplay, Pirouletta, Mr. Chimes, Mangosteen, Chips Bettigan, the Knight and the Bishop |
+| Mostly mirror image, because the room is symmetrical | Sally Stageplay, the Knight, the Pawns and the Bishop |
 | The game's own extra scenery, then a mirror image if it ends | The six run and gun stages |
 | The game's own extra scenery | The maps of Inkwell Isles 1 to 3 and the DLC |
 | Filled sides, with the original black bars above and below where the scene has them | Story scenes: the opening and ending book, King Dice, the Devil, Elder Kettle, the vault, the DLC scenes and the credits |
@@ -114,7 +116,7 @@ dotnet build src/Installer -c Release -f net472 -p:Ultrawide=true
 dotnet publish src/Installer -c Release -f net8.0 -p:Ultrawide=true
 ```
 
-In `src/Helper`: `Wide.cs` opens the camera, `Layers.cs` and `LayerTable.cs` continue each drawing, `Bodies.cs` continues the bosses, `Walls.cs`, `Behind.cs` and `Edges.cs` keep the fights balanced, `Cutscenes.cs` fills the story scenes and `SideScenery.cs` the run and gun stages.
+In `src/Helper`: `Wide.cs` opens the camera, `Layers.cs` and `LayerTable.cs` continue each drawing, `Aside.cs` moves the ones that frame the picture, `Bodies.cs` continues the bosses, `Walls.cs`, `Behind.cs` and `Edges.cs` keep the fights balanced, `Cutscenes.cs` fills the story scenes and `SideScenery.cs` the run and gun stages.
 
 ## Credits
 
