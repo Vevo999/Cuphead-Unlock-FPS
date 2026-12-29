@@ -16,7 +16,7 @@ A mod that removes Cuphead's 60 FPS cap on Windows and on Linux through Proton, 
 | **Tutorial** | [This page](#install-on-windows) | [Short version](#ultrawide-tutorial) or [full page](ultrawide/README.md) |
 | **Steam guide** | [Open the guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3860812272) | [Open the guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3865295653) |
 
-The ultrawide version includes everything here and also fills the sides without stretching or cropping. It has not been tested in the running game yet. Install only one of the two.
+The ultrawide version includes everything here and also fills the sides without stretching or cropping. It has not been confirmed in the running game yet. Install only one of the two.
 
 > **Status of the FPS-only version:** both installers were tested with the real game file. The smoothing was tested in a simulation from 30 to 500 FPS, and the first version ran at about 236 FPS in a real session on Windows. A full playthrough, the FPS limit inside the game, a G-SYNC/FreeSync check and playing through Proton or on a Steam Deck are still untested.
 
@@ -73,7 +73,7 @@ For 21:9 and 32:9 screens. If you already use the FPS-only version, you do not n
 curl -fL -o ~/cuphead-unlock-fps-ultrawide https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/ultrawide/download/cuphead-unlock-fps-ultrawide-linux && chmod +x ~/cuphead-unlock-fps-ultrawide && ~/cuphead-unlock-fps-ultrawide
 ```
 
-**What you will see:** the picture keeps its original height and shape, and the camera opens to the sides. Depending on the stage, the sides show extra scenery, a mirror image of the scenery or a soft fade to black. Menus, shops and cutscenes keep the original black bars.
+**What you will see:** the picture keeps its original height and shape, and the camera opens to the sides. The sides show extra scenery, then the same drawings going on, or their mirror image in some parts. Story scenes fill the sides too. The title, menus and shops stay 16:9 with a soft dark border.
 
 The [full ultrawide tutorial](ultrawide/README.md) has the [stage-by-stage list](ultrawide/README.md#stage-by-stage), [what changes while you play](ultrawide/README.md#what-changes-while-you-play), [how to try it on a 16:9 screen](ultrawide/README.md#try-it-on-a-169-screen) and [how to switch versions or uninstall](ultrawide/README.md#switch-versions-or-uninstall).
 

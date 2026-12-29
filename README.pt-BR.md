@@ -16,7 +16,7 @@ Mod que remove a trava de 60 FPS do Cuphead no Windows e no Linux com Proton, e 
 | **Tutorial** | [Esta página](#instalar-no-windows) | [Resumido](#tutorial-da-versão-ultrawide) ou [completo](ultrawide/README.pt-BR.md) |
 | **Guia da Steam** | [Abrir o guia](https://steamcommunity.com/sharedfiles/filedetails/?id=3860811328) | [Abrir o guia](https://steamcommunity.com/sharedfiles/filedetails/?id=3865294209) |
 
-A versão ultrawide inclui tudo o que está aqui e também preenche as laterais sem esticar nem cortar. Ela ainda não foi testada com o jogo rodando. Instale só uma das duas.
+A versão ultrawide inclui tudo o que está aqui e também preenche as laterais sem esticar nem cortar. Ela ainda não foi confirmada com o jogo rodando. Instale só uma das duas.
 
 > **Estado da versão só FPS:** os dois instaladores foram testados com o arquivo real do jogo. A suavização foi testada em simulação de 30 a 500 FPS, e a primeira versão rodou a cerca de 236 FPS em uma sessão real no Windows. Ainda não foram testados uma partida completa, o limite de FPS dentro do jogo, o G-SYNC/FreeSync e o jogo pelo Proton ou no Steam Deck.
 
@@ -73,7 +73,7 @@ Para telas 21:9 e 32:9. Se você já usa a versão só FPS, não é preciso remo
 curl -fL -o ~/cuphead-unlock-fps-ultrawide https://github.com/Vevo999/Cuphead-Unlock-FPS/raw/main/ultrawide/download/cuphead-unlock-fps-ultrawide-linux && chmod +x ~/cuphead-unlock-fps-ultrawide && ~/cuphead-unlock-fps-ultrawide
 ```
 
-**O que você vai ver:** a imagem mantém a altura e a proporção originais, e a câmera abre para os lados. Dependendo da fase, as laterais mostram mais cenário, o cenário espelhado ou um escurecimento suave até o preto. Menus, lojas e cenas de história continuam com as barras pretas originais.
+**O que você vai ver:** a imagem mantém a altura e a proporção originais, e a câmera abre para os lados. As laterais mostram mais cenário e depois a continuação dos mesmos desenhos, ou o espelho deles em algumas partes. As cenas de história também preenchem as laterais. O título, os menus e as lojas continuam em 16:9, com uma borda escura suave.
 
 O [tutorial completo da ultrawide](ultrawide/README.pt-BR.md) traz a [lista fase a fase](ultrawide/README.pt-BR.md#fase-a-fase), [o que muda durante o jogo](ultrawide/README.pt-BR.md#o-que-muda-durante-o-jogo), [como testar em uma tela 16:9](ultrawide/README.pt-BR.md#testar-em-uma-tela-169) e [como trocar de versão ou desinstalar](ultrawide/README.pt-BR.md#trocar-de-versão-ou-desinstalar).
 

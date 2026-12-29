@@ -4,9 +4,9 @@
 
 **English** | [Português](README.pt-BR.md) | [FPS-only version](../README.md)
 
-The ultrawide edition of Cuphead Unlock FPS. It fills more of 21:9 and 32:9 screens without stretching or cropping the game, and includes everything the [FPS-only version](../README.md) does.
+The ultrawide edition of Cuphead Unlock FPS. It fills the sides of 21:9 and 32:9 screens in every stage and story scene, without stretching or cropping the game, and includes everything the [FPS-only version](../README.md) does.
 
-> **Status:** not tested in the running game yet. The installers were tested with the real game file, and the picture was checked in simulated images made with the game's scenery. If something looks wrong, [open an issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) with the stage name and your resolution.
+> **Status (version 1.9.0):** not confirmed in the running game yet. The installation was tested with the real game file, and the picture was checked in simulated images made with the game's scenery, mostly at 3440x1440. If something looks wrong, [open an issue](https://github.com/Vevo999/Cuphead-Unlock-FPS/issues) with the stage name and your resolution.
 
 ## Which version should I use?
 
@@ -21,34 +21,41 @@ Install only one of them. Both unlock the frame rate, keep the game speed 1:1 an
 
 Cuphead was drawn for 16:9, so on a wider screen it leaves black bars at the sides. Stretching the picture would deform the art, and zooming in would cut the top and bottom. This mod keeps the original height and shape, and opens the camera to the sides.
 
-What appears there depends on the stage. The dashed lines mark the original 16:9 picture:
+Each drawing of a stage, such as the sky, the trees or the floor, is continued on its own. The dashed lines mark the original 16:9 picture:
 
-![The three ways the sides are filled: extra scenery, mirror image and fade to black](assets/how-it-works.svg)
+![The three ways the sides are filled: extra scenery, the same drawing going on and mirror image](assets/how-it-works.svg)
 
-1. **Extra scenery.** Many stages have art past the edges of the original picture. The mod shows it and stops the camera where the drawing ends, so you never see an empty border.
-2. **Mirror image.** Where the art ends, the mod continues it reflected. Both sides of the join are the same, so there is no visible line. Only the scenery is reflected: bosses, players, shots and health are not duplicated, and they still move over the reflected part.
-3. **Fade to black.** In some stages a reflection repeats faces or large objects. There, the sides darken softly to black.
+1. **Extra scenery.** Many drawings go past the edges of the original picture. The mod shows that part first.
+2. **The same drawing goes on.** Where the art ends, another part of the same drawing continues it, not mirrored, over a soft winding seam. Scrolling backgrounds get more real pieces and keep moving in the right direction.
+3. **Mirror image.** Where no good seam was found, that drawing continues reflected. Both sides of the join are the same, so there is no visible line.
+
+Players, shots and health are never duplicated. Bosses that the original picture cuts at the edge, such as the Baroness's castle, continue with something from their own body instead of ending in a black hole.
 
 ### Stage by stage
 
 | Sides | Where |
 | --- | --- |
-| Extra scenery, with little or no mirror on 21:9 | The six run and gun stages, the maps of Inkwell Isles 1 to 3 and the DLC, Wally Warbles, Grim Matchstick, Hilda Berg, Ribby and Croaks, Goopy Le Grande, Dr. Kahl's Robot, Beppi, Tipsy Troop, Phear Lap, Mr. Chimes, the mausoleums, the Chalice tutorial and the King of Games' castle |
-| Mirror image | Tutorial, The Root Pack, Cagney Carnation, Captain Brineybeard, Rumor Honeybottoms, Werner Werman, Cala Maria, Sally Stageplay, Pip and Dot, Pirouletta, King Dice, The Devil, Esther Winchester, Moonshine Mob, Chef Saltbaker, and the Knight, Pawns, Rook and Bishop |
-| Fade to black | Baroness Von Bon Bon, Phantom Express, Chips Bettigan, Mr. Wheezy, Hopus Pocus, Mangosteen, Mortimer Freeze and the Queen |
-| Fade to black, because the scenery could not be checked | Djimmi the Great, The Howling Aces, Glumstone the Giant and the graveyard |
-| Original 16:9, with black bars | Title, menus, shops, cutscenes, the Inkwell Hell map, Elder Kettle's house, Chef Saltbaker's bakery, King Dice's gate and the plane tutorial |
+| Extra scenery and drawings that go on, with a mirror image only in some parts | All boss stages, the mausoleums, the tutorials on foot and the King of Games' castle, except the ones in the next row |
+| Mostly mirror image | Sally Stageplay, Pirouletta, Mr. Chimes, Mangosteen, Chips Bettigan, the Knight and the Bishop |
+| The game's own extra scenery, then a mirror image if it ends | The six run and gun stages |
+| The game's own extra scenery | The maps of Inkwell Isles 1 to 3 and the DLC |
+| Filled sides, with the original black bars above and below where the scene has them | Story scenes: the opening and ending book, King Dice, the Devil, Elder Kettle, the vault, the DLC scenes and the credits |
+| Original 16:9, with a soft dark border | Title, menus, shops, the Inkwell Hell map, Elder Kettle's house, Chef Saltbaker's bakery, King Dice's gate and the plane tutorial |
 
-On 32:9 the extra scenery runs out sooner, so the mirror image covers more of the screen.
+On 32:9 the extra scenery runs out sooner, so more of the screen is filled by the other two ways, and story scenes keep dark bars at the sides. That shape was checked much less than 21:9.
 
 ### What changes while you play
 
-- **Players:** the invisible walls stay where they were, so you cannot walk or fly into the extra area.
-- **Shots and enemies:** more of the stage counts as visible. Your shots fly farther before disappearing, and in run and gun stages some enemies react a little earlier. In three fights where enemies turn back at the edge of the picture, that edge stays in its original place.
-- **Waiting enemies:** some wait just outside the original picture for their turn. The mod hides them until they move.
-- **Camera:** in a few stages and near the ends of the run and gun stages it follows you a little less, so it does not leave the drawing.
-- **Health and cards:** they stay in the corners of the stage picture, before the mirrored or dark part.
-- **Things you may notice:** near the join, background objects can appear twice, and moving backgrounds run the opposite way in the mirrored part.
+The wider picture should not make the game easier:
+
+- **Invisible walls:** they open up to the edge of the picture only where the boss can reach you there. In all other stages they stay where they were.
+  - Both sides: Wally Warbles, Hilda Berg, Cala Maria, Esther Winchester, Djimmi the Great, Dr. Kahl's Robot, Phear Lap, Goopy Le Grande, Chips Bettigan and Mangosteen.
+  - Left side only: Captain Brineybeard and Baroness Von Bon Bon.
+- **Behind the boss:** in the plane fights of that list, staying behind the boss is not safe. It shoots back with one of its own shots.
+- **Boss attacks:** the ones that used to appear, turn around or disappear at the old edge now do it past the wide picture, out of sight. Some that wait off screen come back sooner, to make up for the longer way.
+- **Your shots:** they fly farther before disappearing. Homing shots only aim at enemies inside the original picture.
+- **Enemies:** in run and gun stages some react a little earlier. In the fights with the Moonshine Mob, Glumstone the Giant and The Howling Aces, some enemies still turn back at the original edge.
+- **Things you may notice:** background objects can appear twice, and in some places the mirror image is still visible.
 
 ## Install on Windows
 
@@ -93,7 +100,7 @@ The game opens in a 21:9 window. Afterwards, clear that line and choose your usu
 ## Common questions
 
 - **I still see black bars in a stage.** Check that the game is using your screen's own resolution, then look for the stage in the table above.
-- **Can I choose the mirror or the fade myself?** Not in the installer. The choice is made per stage in [`src/Helper/Wide.cs`](../src/Helper/Wide.cs).
+- **I already have an older ultrawide version.** Download the new installer and click **Install again**.
 - **Does it work on other wide shapes?** Yes. The mod reads the shape of the game window and opens the picture only as far as needed.
 
 For G-SYNC, FreeSync, the FPS limit and other problems, see the [main tutorial](../README.md).
@@ -107,7 +114,7 @@ dotnet build src/Installer -c Release -f net472 -p:Ultrawide=true
 dotnet publish src/Installer -c Release -f net8.0 -p:Ultrawide=true
 ```
 
-`src/Helper/Wide.cs` holds the limits and the choice for each stage. `src/Helper/SideScenery.cs` draws the sides.
+In `src/Helper`: `Wide.cs` opens the camera, `Layers.cs` and `LayerTable.cs` continue each drawing, `Bodies.cs` continues the bosses, `Walls.cs`, `Behind.cs` and `Edges.cs` keep the fights balanced, `Cutscenes.cs` fills the story scenes and `SideScenery.cs` the run and gun stages.
 
 ## Credits
 
