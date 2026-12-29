@@ -82,6 +82,8 @@ namespace CupheadUnlockFPS
         private static bool keepEdges;
         private static Limits limits;
         private static Transform walls;
+        /// From the camera to the middle of the original picture.
+        private static float toOriginal;
         private static Transform iris;
 
         private static Limits Art(float left, float right)
@@ -131,6 +133,7 @@ namespace CupheadUnlockFPS
             if (ReferenceEquals(camera, current)) return;
             current = camera;
             walls = null;
+            toOriginal = 0f;
             limits = null;
             filled = false;
             keepEdges = false;
@@ -159,13 +162,13 @@ namespace CupheadUnlockFPS
             position.x = PlaceX(camera, x);
             camera.position = position;
             if (limits == null || camera != current.transform) return;
+            toOriginal = x - position.x;
             // The invisible walls around the players stay where the original game has them.
             if (walls == null) walls = camera.Find("Colliders");
             if (walls == null) return;
             Vector3 local = walls.localPosition;
-            float back = x - position.x;
-            if (local.x == back) return;
-            local.x = back;
+            if (local.x == toOriginal) return;
+            local.x = toOriginal;
             walls.localPosition = local;
         }
 
@@ -226,6 +229,16 @@ namespace CupheadUnlockFPS
             float height = camera.camera.orthographicSize;
             float width = height * Original;
             return new Rect(p.x - width, p.y - height, width * 2f, height * 2f);
+        }
+
+        /// Whether a point is inside the original 16:9 view. The players' homing shots only aim at what is there,
+        /// so the wider picture does not give them more targets.
+        public static bool InOriginalView(AbstractCupheadCamera camera, Vector2 point, Vector2 padding)
+        {
+            Vector3 p = camera.transform.position;
+            float height = camera.camera.orthographicSize;
+            float x = p.x + (ReferenceEquals(camera, current) ? toOriginal : 0f);
+            return Mathf.Abs(point.x - x) <= height * Original + padding.x && Mathf.Abs(point.y - p.y) <= height + padding.y;
         }
     }
 }

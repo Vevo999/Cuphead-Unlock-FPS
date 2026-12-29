@@ -78,6 +78,9 @@ ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move
    foreach(var i in d.Body.Instructions.Where(i=>K(i,16f/9f)).ToList())p.InsertAfter(i,p.Create(OpCodes.Call,W(to)));int k=0;
    foreach(var i in d.Body.Instructions.Where(i=>K(i,16f/9f)).ToList()){i.OpCode=OpCodes.Ldarg;i.Operand=d.Body.ThisParameter;k++;}if(k!=c)throw new Exception($"wide {t} {k}");Log($"wide  {t}");}
   Swap(M("AbstractCupheadGameCamera","Move"),1,i=>Calls(i,"set_position"),"Place");Swap(M("CupheadLevelCamera","SetupCollider"),4,i=>Calls(i,"get_Bounds"),"OriginalBounds");
+  // homing shots aim only inside the original view
+  foreach(var (t,f) in new[]{("WeaponHomingProjectile","findBestTarget"),("WeaponCrackshotProjectile","findBestTarget"),("WeaponCrackshotExProjectile","findBestTarget"),("PlaneWeaponBombExProjectile","FindTarget"),("PlaneWeaponChalice3WayExProjectile","FindTarget")})
+   Swap(M(t,f),2,i=>Calls(i,"ContainsPoint"),"InOriginalView");
   {var b=M("AbstractCupheadCamera","LateUpdate").Body;var p=b.GetILProcessor();var f=b.Instructions.Single(i=>Calls(i,"UpdateRect"));p.InsertAfter(f,p.Create(OpCodes.Call,W("LateUpdate")));p.InsertAfter(f,p.Create(OpCodes.Ldarg,b.ThisParameter));}
   {var b=M("PlayerScreenEffectController","UpdateToCamera").Body;var p=b.GetILProcessor();var c=b.Instructions.Single(i=>K(i,360f));p.InsertAfter(c.Next,p.Create(OpCodes.Mul));p.InsertAfter(c.Next,p.Create(OpCodes.Call,W("Cover")));}
 #endif
