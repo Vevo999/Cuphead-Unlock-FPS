@@ -4,7 +4,8 @@ using UnityEngine;
 namespace CupheadUnlockFPS
 {
     /// Some bosses are drawn only up to the edge of the original picture, with nothing behind. In the wider one they go on:
-    /// the last lines of colour of their own drawing, frame by frame, continue to the edge of the screen (BodyTable.cs).
+    /// the last lines of colour of their own drawing, frame by frame, continue to the edge of the screen, or the drawing is
+    /// reflected there (BodyTable.cs).
     public static partial class Wide
     {
         /// How much of the drawing, in its own units, is drawn out.
@@ -84,11 +85,8 @@ namespace CupheadUnlockFPS
                 if (copy != null && copy.renderer.enabled) copy.renderer.enabled = false;
                 return;
             }
-            if (copy == null)
-            {
-                copy = NewCopy(body.source);
-                copy.strip = true;
-            }
+            if (copy == null) copy = NewCopy(body.source);
+            copy.strip = !cut.mirror;
             copy.line = cut.line;
             copy.side = cut.side;
             Sync(copy);
@@ -107,7 +105,8 @@ namespace CupheadUnlockFPS
                 Cut cut = sceneCuts[i];
                 if (!Continues(name, cut)) continue;
                 if (result == null) result = new Cut[2];
-                result[cut.side < 0 ? 0 : 1] = cut;
+                int side = cut.side < 0 ? 0 : 1;
+                if (result[side] == null) result[side] = cut;
             }
             frameCuts[id] = result;
             return result;
@@ -116,6 +115,7 @@ namespace CupheadUnlockFPS
         /// The start of the name must be the whole animation: "idle_" is not "idle_hand_0001".
         private static bool Continues(string name, Cut cut)
         {
+            if (name == cut.start) return true;
             if (name.Length <= cut.start.Length || !name.StartsWith(cut.start, System.StringComparison.Ordinal)) return false;
             if (!char.IsDigit(name[cut.start.Length])) return false;
             string end = name.Substring(cut.start.Length);
