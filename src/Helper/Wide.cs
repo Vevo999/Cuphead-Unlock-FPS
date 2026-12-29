@@ -136,8 +136,9 @@ namespace CupheadUnlockFPS
             keepEdges = false;
             ResetSides();
             ResetLayers();
+            string scene = camera == null ? null : camera.gameObject.scene.name;
+            ResetWalls(scene);
             if (camera == null) return;
-            string scene = camera.gameObject.scene.name;
             scenes.TryGetValue(scene, out limits);
             faded.TryGetValue(scene, out fade);
             filled = camera is CupheadLevelCamera && !framed.Contains(scene);
@@ -159,7 +160,8 @@ namespace CupheadUnlockFPS
             position.x = PlaceX(camera, x);
             camera.position = position;
             if (limits == null || camera != current.transform) return;
-            // The invisible walls around the players stay where the original game has them.
+            cameraBack = x - position.x;
+            // The invisible walls around the players keep the places of the original game; UpdateWalls opens some of them.
             if (walls == null) walls = camera.Find("Colliders");
             if (walls == null) return;
             Vector3 local = walls.localPosition;
@@ -208,6 +210,7 @@ namespace CupheadUnlockFPS
             }
             else if (ReferenceEquals(camera, current))
             {
+                if (camera is CupheadLevelCamera) UpdateWalls((CupheadLevelCamera)camera);
                 if (layers != null) UpdateLayers(current);
                 else if (filled) UpdateSides(current);
             }

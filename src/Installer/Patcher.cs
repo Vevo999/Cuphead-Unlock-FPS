@@ -79,6 +79,10 @@ ShopScenePlayer.scaleCoin_cr ShopScenePlayer.cantBuy_cr SlimeLevelTinySlime.move
    foreach(var i in d.Body.Instructions.Where(i=>K(i,16f/9f)).ToList()){i.OpCode=OpCodes.Ldarg;i.Operand=d.Body.ThisParameter;k++;}if(k!=c)throw new Exception($"wide {t} {k}");Log($"wide  {t}");}
   Swap(M("AbstractCupheadGameCamera","Move"),1,i=>Calls(i,"set_position"),"Place");Swap(M("CupheadLevelCamera","SetupCollider"),4,i=>Calls(i,"get_Bounds"),"OriginalBounds");
   {var b=M("AbstractCupheadCamera","LateUpdate").Body;var p=b.GetILProcessor();var f=b.Instructions.Single(i=>Calls(i,"UpdateRect"));p.InsertAfter(f,p.Create(OpCodes.Call,W("LateUpdate")));p.InsertAfter(f,p.Create(OpCodes.Ldarg,b.ThisParameter));}
+  // the players' own limits; bosses keep reading the original ones
+  foreach(var (t,n2) in new[]{("LevelPlayerMotor","ClampToBounds"),("PlanePlayerMotor","ClampPosition"),("PlayerSuperChaliceBounceBall","CheckEdges")})
+   foreach(var side in new[]{"Left","Right"}){var d=M(t,n2);var p=d.Body.GetILProcessor();var c=d.Body.Instructions.Single(i=>i.Operand is MethodReference r&&r.Name=="get_"+side&&r.DeclaringType.Name=="Level");
+    p.InsertAfter(c,p.Create(OpCodes.Call,W("Player"+side)));}
   {var b=M("PlayerScreenEffectController","UpdateToCamera").Body;var p=b.GetILProcessor();var c=b.Instructions.Single(i=>K(i,360f));p.InsertAfter(c.Next,p.Create(OpCodes.Mul));p.InsertAfter(c.Next,p.Create(OpCodes.Call,W("Cover")));}
 #endif
   foreach(var x in Bodies())x.Body.OptimizeMacros();
