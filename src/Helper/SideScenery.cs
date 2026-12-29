@@ -7,13 +7,15 @@ namespace CupheadUnlockFPS
 {
     /// Fills the sides of the stages without a layer table. Each side is drawn by two cameras: one shows the scenery next to
     /// the edge reflected, so both halves of the join match, and one continues the real characters and shots over it.
-    /// Characters, shots and HUD are never reflected.
+    /// Characters, shots and HUD are never reflected. The sides then fade into black.
     public static partial class Wide
     {
         /// An unused layer of the game. Scenery without colliders moves to it, so it can be drawn on its own.
         private const int SceneryLayer = 29;
-        /// Another unused layer, for the darkness over the sides that fade out.
+        /// Another unused layer, for the dark borders.
         private const int FadeLayer = 28;
+        /// In units of the original 1280 wide picture.
+        private const float FadeLength = 70f, SliverLength = 20f;
         private const int TopSorting = 1908977247;
         private const int BackgroundSorting = 1476054201, DefaultSorting = 0, ForegroundSorting = 1332646295;
         private const int FirstScan = 3;
@@ -56,7 +58,6 @@ namespace CupheadUnlockFPS
         private static void ResetSides()
         {
             left = right = null;
-            fade = null;
             frames = 0;
             nextScan = 0f;
             seen.Clear();
@@ -108,10 +109,11 @@ namespace CupheadUnlockFPS
             Draw(right.scenery, main, rightRect, 2f * edge - from, 2f * edge - to);
             Draw(left.scenery, main, leftRect, to - 2f * edge, from - 2f * edge);
 
-            if (fade != null)
+            // A sliver of reflected scenery cannot be told from the real one, and is too narrow for a soft border.
+            if (half - edge > SliverLength * main.orthographicSize / 360f)
             {
-                Darken(right, main, edge, half, fade.right, 1f);
-                Darken(left, main, edge, half, fade.left, -1f);
+                Darken(right, main, edge, half, 1f);
+                Darken(left, main, edge, half, -1f);
             }
 
             BlurOptimized blur = main.GetComponent<BlurOptimized>();
@@ -136,7 +138,7 @@ namespace CupheadUnlockFPS
         }
 
         /// Covers a side with a gradient that starts clear at the edge of the game picture and ends in black.
-        private static void Darken(Side side, Camera main, float edge, float half, float length, float direction)
+        private static void Darken(Side side, Camera main, float edge, float half, float direction)
         {
             if (side.gradient == null)
             {
@@ -144,7 +146,7 @@ namespace CupheadUnlockFPS
                 side.black = NewShade(side.actors, BlackTexture());
             }
             float size = main.orthographicSize;
-            length = Mathf.Min(length * size / 360f, half - edge);
+            float length = Mathf.Min(FadeLength * size / 360f, half - edge);
             float z = (main.nearClipPlane + main.farClipPlane) / 2f;
             Shade(side.gradient, edge * direction, length * direction, size, z);
             Shade(side.black, (edge + length) * direction, (half - edge - length + 10f) * direction, size, z);
@@ -247,6 +249,7 @@ namespace CupheadUnlockFPS
                     Renderer r = found[i];
                     if (!seen.Add(r.GetInstanceID())) continue;
                     GameObject go = r.gameObject;
+                    if (go.layer == FadeLayer) continue;
                     if (IsScenery(r, first) && (visible & 1 << go.layer) != 0) go.layer = SceneryLayer;
                     else if (first && stage && go.activeInHierarchy && Outside(r, camera))
                         Park(r);

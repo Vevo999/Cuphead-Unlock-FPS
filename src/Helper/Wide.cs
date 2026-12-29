@@ -5,8 +5,8 @@ namespace CupheadUnlockFPS
 {
     /// Ultrawide: shows more scenery at the sides, with the original proportions and the original height.
     /// The picture grows as far as the art of the current scene goes. In stages, Layers continues each drawing past its end;
-    /// the few stages that it does not cover are filled by SideScenery.
-    /// Title, menus, shops, cutscenes and the scenes in "framed" keep the game's 16:9 picture.
+    /// the few stages that it does not cover end in a dark border (SideScenery), after the last of their own art.
+    /// Title, menus, shops, cutscenes and the scenes in "framed" keep the game's 16:9 picture, with a soft dark border (Border.cs).
     public static partial class Wide
     {
         private const float Original = 1.7777778f;
@@ -54,22 +54,6 @@ namespace CupheadUnlockFPS
             "scene_level_house_elder_kettle", "scene_level_dice_gate", "scene_level_kitchen", "scene_level_shmup_tutorial"
         };
 
-        // Stages whose scenery could not be checked in full.
-        // Their sides fade into black: how far, in units of the original 1280 wide picture, on each side.
-        private static readonly Dictionary<string, Fade> faded = new Dictionary<string, Fade>
-        {
-            { "scene_level_flying_genie", new Fade(70f, 70f) },
-            { "scene_level_airplane", new Fade(70f, 70f) },
-            { "scene_level_old_man", new Fade(70f, 70f) },
-            { "scene_level_graveyard", new Fade(70f, 70f) },
-        };
-
-        private class Fade
-        {
-            public readonly float left, right;
-            public Fade(float left, float right) { this.left = left; this.right = right; }
-        }
-
         // Enemies and vehicles here turn back at the edge of the picture, which must stay where it was.
         private static readonly HashSet<string> originalEdges = new HashSet<string>
         {
@@ -77,7 +61,6 @@ namespace CupheadUnlockFPS
         };
 
         private static AbstractCupheadGameCamera current;
-        private static Fade fade;
         private static bool filled;
         private static bool keepEdges;
         private static Limits limits;
@@ -142,8 +125,8 @@ namespace CupheadUnlockFPS
             if (camera == null) return;
             string scene = camera.gameObject.scene.name;
             scenes.TryGetValue(scene, out limits);
-            faded.TryGetValue(scene, out fade);
-            filled = camera is CupheadLevelCamera && !framed.Contains(scene);
+            // The title and the menus use the same kind of camera, but they are not stages.
+            filled = camera is CupheadLevelCamera && scene.StartsWith("scene_level_") && !framed.Contains(scene);
             keepEdges = originalEdges.Contains(scene);
             stage = filled && !scene.Contains("platforming");
             if (layered.TryGetValue(scene, out layers))
@@ -189,6 +172,7 @@ namespace CupheadUnlockFPS
         /// Runs after each camera updates its rectangle.
         public static void LateUpdate(AbstractCupheadCamera camera)
         {
+            if (camera is AbstractCupheadGameCamera) UpdateBorder(camera);
             if (camera is CupheadMapCamera)
             {
                 Transform t = camera.transform;
