@@ -41,6 +41,8 @@ namespace CupheadUnlockFPS
             public Join join;
             /// In front of another copy of the same drawing.
             public bool ahead;
+            /// How far from the line a reflection has dissolved into the join behind it. Zero: it stays whole.
+            public float melt;
             /// A strip of the filmed book, and the frame it is cut from when that is not the one of the source (Cutscenes.cs).
             public Piece piece;
             public Sprite still;
@@ -205,6 +207,11 @@ namespace CupheadUnlockFPS
             copy.side = side;
             copy.stretch = stretch;
             copy.join = join;
+            if (join == null || join.reach == 0f) return;
+            copy = Add(source);
+            copy.line = line;
+            copy.side = side;
+            copy.melt = join.reach;
         }
 
         private static Copy Add(SpriteRenderer source)
@@ -312,7 +319,7 @@ namespace CupheadUnlockFPS
             }
             else
             {
-                position.z -= copy.ahead ? 2f * Nearer : Nearer;
+                position.z -= (copy.ahead ? 2f * Nearer : Nearer) + (copy.melt > 0f ? 0.5f * Nearer : 0f);
             }
             copy.to.position = position;
             copy.to.rotation = copy.from.rotation;
@@ -395,6 +402,11 @@ namespace CupheadUnlockFPS
             {
                 shades = new List<Color>();
                 PutJoin(copy.join, copy.side, points, uvs, corners, vertices, uv, triangles, shades);
+            }
+            else if (copy.melt > 0f)
+            {
+                shades = new List<Color>();
+                PutMelt(copy, points, uvs, corners, vertices, uv, triangles, shades);
             }
             else if (copy.strip)
             {

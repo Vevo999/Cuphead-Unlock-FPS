@@ -13,6 +13,8 @@ namespace CupheadUnlockFPS
         /// How much of the side a drawing has to fill, on the widest screens.
         private const float JoinReach = 1000f;
         private const int MostVertices = 60000;
+        /// In how many bands a reflection dissolves.
+        private const int MeltBands = 10;
 
         private static readonly List<Vector2> rowPoints = new List<Vector2>(8), rowUvs = new List<Vector2>(8);
 
@@ -119,6 +121,44 @@ namespace CupheadUnlockFPS
                 triangles.Add(start);
                 triangles.Add(k - 1);
                 triangles.Add(k);
+            }
+        }
+
+        /// A reflection that is whole at its line, so that no seam shows, and has dissolved before its shapes read as a mirror.
+        private static void PutMelt(Copy copy, Vector2[] points, Vector2[] uvs, ushort[] corners,
+            List<Vector3> vertices, List<Vector2> uv, List<int> triangles, List<Color> shades)
+        {
+            float width = copy.melt / MeltBands, line = copy.line * copy.side;
+            for (int i = 0; i < corners.Length; i += 3)
+            {
+                for (int band = 0; band < MeltBands; band++)
+                {
+                    stripPoints.Clear();
+                    stripUvs.Clear();
+                    for (int k = 0; k < 3; k++)
+                    {
+                        stripPoints.Add(points[corners[i + k]]);
+                        stripUvs.Add(uvs[corners[i + k]]);
+                    }
+                    Clip(-copy.side, 0f, band * width - line);
+                    Clip(copy.side, 0f, line - (band + 1) * width);
+                    if (stripPoints.Count < 3) continue;
+                    int start = vertices.Count;
+                    for (int k = 0; k < stripPoints.Count; k++)
+                    {
+                        Vector2 p = stripPoints[k];
+                        float t = Mathf.Clamp01((line - p.x * copy.side) / copy.melt);
+                        vertices.Add(new Vector3(2f * copy.line - p.x, p.y, 0f));
+                        uv.Add(stripUvs[k]);
+                        shades.Add(new Color(1f, 1f, 1f, 1f - t * t * (3f - 2f * t)));
+                    }
+                    for (int k = start + 2; k < vertices.Count; k++)
+                    {
+                        triangles.Add(start);
+                        triangles.Add(k);
+                        triangles.Add(k - 1);
+                    }
+                }
             }
         }
 
